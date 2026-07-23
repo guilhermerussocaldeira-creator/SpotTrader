@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@/store/session";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { GridHz } from "@/components/GridHz";
 import { PriceChart } from "@/components/PriceChart";
 import { OrderTicket } from "@/components/OrderTicket";
@@ -27,11 +28,12 @@ function TradeScreen() {
   const closeGate = useSession((s) => s.closeGate);
   const clear = useSession((s) => s.clearSession);
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const [confirmExit, setConfirmExit] = useState(false);
 
   useEffect(() => {
-    if (!session) navigate({ to: "/setup" });
-  }, [session, navigate]);
+    if (hydrated && !session) navigate({ to: "/setup" });
+  }, [hydrated, session, navigate]);
 
   if (!session) return null;
 

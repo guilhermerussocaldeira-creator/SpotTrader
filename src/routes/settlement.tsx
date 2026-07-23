@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { useSession } from "@/store/session";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { MeritOrder } from "@/components/MeritOrder";
 import { PriceChart } from "@/components/PriceChart";
 
@@ -23,10 +24,11 @@ export const Route = createFileRoute("/settlement")({
 function Settlement() {
   const session = useSession((s) => s.session);
   const navigate = useNavigate();
+  const hydrated = useHydrated();
 
   useEffect(() => {
-    if (!session) navigate({ to: "/setup" });
-  }, [session, navigate]);
+    if (hydrated && !session) navigate({ to: "/setup" });
+  }, [hydrated, session, navigate]);
   if (!session) return null;
 
   const dayNumber = session.lastSettledDay;
