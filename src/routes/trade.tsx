@@ -57,11 +57,10 @@ function TradeScreen() {
   }, [yesterday]);
 
   const onCloseGate = () => {
-    const advancingTo = session.currentDay;
     closeGate();
-    // navigate to settlement, which reads lastSettledDay
-    navigate({ to: "/settlement", search: { day: advancingTo } as never });
+    navigate({ to: "/settlement" });
   };
+
 
   const onExit = () => {
     clear();
