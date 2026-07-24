@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSession, type Market } from "@/store/session";
+import { LogoMark } from "@/components/LogoMark";
 
 export const Route = createFileRoute("/setup")({
   head: () => ({
@@ -45,7 +46,7 @@ function Setup() {
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-3">
-            <div className="h-6 w-6 border border-amber bg-amber/20" />
+            <LogoMark />
             <span className="font-display text-lg font-semibold">SpotTrader</span>
           </Link>
           <Link
