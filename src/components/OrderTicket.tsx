@@ -1,20 +1,25 @@
 import { useMemo, useState } from "react";
 import { useSession, type Side } from "@/store/session";
+import { FillMeter } from "@/components/FillMeter";
 
 export function OrderTicket({ referencePrices }: { referencePrices: number[] }) {
   const submit = useSession((s) => s.submitOrder);
+  const days = useSession((s) => s.session?.days ?? []);
   const [hour, setHour] = useState(19);
   const [volume, setVolume] = useState(20);
   const [side, setSide] = useState<Side>("buy");
   const [agg, setAgg] = useState(0); // -30..+30
 
   const ref = referencePrices[hour] ?? 0;
-  // For a BUY: raising the limit above ref = more aggressive (higher fill probability, worse entry)
-  // For a SELL: lowering the limit below ref = more aggressive
   const limitPrice = useMemo(() => {
     const offset = side === "buy" ? agg : -agg;
     return Math.round((ref + offset) * 10) / 10;
   }, [ref, agg, side]);
+
+  const history = useMemo(
+    () => days.flatMap((d) => d.settledPrices ?? []),
+    [days]
+  );
 
   const explain =
     side === "buy"
@@ -129,6 +134,8 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
           </div>
         </div>
       </div>
+
+      <FillMeter history={history} side={side} limitPrice={limitPrice} />
 
       <p className="mt-3 text-xs text-muted-foreground">{explain}</p>
 
