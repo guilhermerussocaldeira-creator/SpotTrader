@@ -73,15 +73,22 @@ function TradeScreen() {
     <div className="min-h-screen">
       {/* Header */}
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-3 px-6 py-3">
-          <div className="flex items-center gap-3">
-            <div className="h-6 w-6 border border-amber bg-amber/20" />
+        <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 lg:flex lg:flex-wrap">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="h-6 w-6 shrink-0 border border-amber bg-amber/20" />
             <span className="font-display text-base font-semibold">SpotTrader</span>
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
               PT · {session.nickname}
             </span>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setConfirmExit(true)}
+            className="shrink-0 border border-border-strong px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground hover:bg-surface-2 hover:text-destructive lg:order-last"
+          >
+            Exit
+          </button>
+          <div className="col-span-2 -mx-4 flex items-center gap-2 overflow-x-auto border-t border-border px-4 pt-3 sm:-mx-6 sm:px-6 lg:col-span-1 lg:ml-auto lg:mx-0 lg:border-t-0 lg:p-0">
             <Stat label="Balance" value={`€${session.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
             <Stat
               label="Total P&L"
@@ -89,14 +96,9 @@ function TradeScreen() {
               accent={totalPnl >= 0 ? "pos" : "neg"}
             />
             <Stat label="Day" value={`${session.currentDay} / ${session.sessionLength}`} />
-            <GridHz />
-            <button
-              type="button"
-              onClick={() => setConfirmExit(true)}
-              className="border border-border-strong px-3 py-2 text-xs uppercase tracking-widest text-muted-foreground hover:bg-surface-2 hover:text-destructive"
-            >
-              Exit
-            </button>
+            <div className="hidden md:block">
+              <GridHz />
+            </div>
           </div>
         </div>
       </header>
