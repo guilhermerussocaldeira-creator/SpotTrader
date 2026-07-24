@@ -13,6 +13,7 @@ interface Props {
 }
 
 const PAD = 8;
+const CARD_H = 220; // safe estimate, only used to keep the card fully on-screen
 
 export function OnboardingTour({ steps, onDone }: Props) {
   const [stepIndex, setStepIndex] = useState(0);
@@ -43,8 +44,14 @@ export function OnboardingTour({ steps, onDone }: Props) {
   const isLast = stepIndex === steps.length - 1;
   const placement = step.placement ?? "bottom";
 
-  const cardTop =
-    placement === "bottom" ? rect.bottom + PAD + 8 : Math.max(12, rect.top - PAD - 8);
+  // Always compute a top pixel value and clamp it inside the viewport, so a
+  // tall highlighted panel (like the order ticket) can never push the card
+  // off-screen the way a naive "position right below/above the target" would.
+  const desiredTop =
+    placement === "bottom" ? rect.bottom + PAD + 8 : rect.top - PAD - 8 - CARD_H;
+  const maxTop =
+    (typeof window !== "undefined" ? window.innerHeight : 800) - CARD_H - 16;
+  const cardTop = Math.min(Math.max(desiredTop, 16), Math.max(16, maxTop));
 
   return (
     <div className="fixed inset-0 z-50">
@@ -67,11 +74,7 @@ export function OnboardingTour({ steps, onDone }: Props) {
             Math.max(16, rect.left),
             typeof window !== "undefined" ? window.innerWidth - 340 : rect.left
           ),
-          top: placement === "bottom" ? cardTop : undefined,
-          bottom:
-            placement === "top"
-              ? (typeof window !== "undefined" ? window.innerHeight : 0) - cardTop
-              : undefined,
+          top: cardTop,
         }}
       >
         <div className="p-4">
