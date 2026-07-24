@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/store/session";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { GridHz } from "@/components/GridHz";
@@ -7,6 +7,9 @@ import { LogoMark } from "@/components/LogoMark";
 import { PriceChart } from "@/components/PriceChart";
 import { OrderTicket } from "@/components/OrderTicket";
 import { PositionsList } from "@/components/PositionsList";
+import { OnboardingTour, type TourStep } from "@/components/OnboardingTour";
+
+const TOUR_KEY = "spottrader_tour_seen";
 
 export const Route = createFileRoute("/trade")({
   head: () => ({
@@ -31,10 +34,46 @@ function TradeScreen() {
   const navigate = useNavigate();
   const hydrated = useHydrated();
   const [confirmExit, setConfirmExit] = useState(false);
+  const [showTour, setShowTour] = useState(false);
+
+  const signalsRef = useRef<HTMLDivElement>(null);
+  const orderTicketRef = useRef<HTMLDivElement>(null);
+  const closeGateRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (hydrated && !session) navigate({ to: "/setup" });
   }, [hydrated, session, navigate]);
+
+  useEffect(() => {
+    if (session?.currentDay === 1 && !localStorage.getItem(TOUR_KEY)) {
+      const t = setTimeout(() => setShowTour(true), 400);
+      return () => clearTimeout(t);
+    }
+  }, [session?.currentDay]);
+
+  function dismissTour() {
+    localStorage.setItem(TOUR_KEY, "1");
+    setShowTour(false);
+  }
+
+  const tourSteps: TourStep[] = [
+    {
+      ref: signalsRef,
+      title: "Read tomorrow's forecast",
+      body: "Wind and solar drive the price. Low renewables usually means a tighter, pricier market — high renewables means a looser, cheaper one. This forecast has error; the actual numbers only show up at settlement.",
+    },
+    {
+      ref: orderTicketRef,
+      title: "Bid a price, not just a direction",
+      body: "Pick an hour and a volume, then set how much you're willing to pay (buy) or accept (sell). The meter shows how often a limit like yours would have cleared, using real data from hours you've already seen.",
+    },
+    {
+      ref: closeGateRef,
+      title: "Close the gate when you're ready",
+      body: "Once you've placed your bids for the day, this locks them in and reveals the real settled prices. Anything unfilled just didn't clear — no cost, no harm.",
+      placement: "top",
+    },
+  ];
 
   if (!session) return null;
 
@@ -52,7 +91,6 @@ function TradeScreen() {
         points.push({ label: `D-1 ${String(h).padStart(2, "0")}`, price: p }),
       );
     }
-    // Tomorrow (current day) - not yet settled
     for (let h = 0; h < 24; h++) {
       points.push({ label: `D ${String(h).padStart(2, "0")}`, price: null });
     }
@@ -63,7 +101,6 @@ function TradeScreen() {
     closeGate();
     navigate({ to: "/settlement" });
   };
-
 
   const onExit = () => {
     clear();
@@ -81,6 +118,14 @@ function TradeScreen() {
             <span className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
               PT · {session.nickname}
             </span>
+            <button
+              type="button"
+              onClick={() => setShowTour(true)}
+              aria-label="Replay tutorial"
+              className="ml-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border-strong text-[10px] text-muted-foreground hover:border-amber hover:text-amber"
+            >
+              ?
+            </button>
           </div>
           <button
             type="button"
@@ -132,6 +177,7 @@ function TradeScreen() {
           </div>
 
           <button
+            ref={closeGateRef}
             type="button"
             onClick={onCloseGate}
             className="w-full border border-amber bg-amber py-4 font-display text-base uppercase tracking-widest text-amber-foreground transition-opacity hover:opacity-90"
@@ -142,7 +188,7 @@ function TradeScreen() {
 
         {/* RIGHT column */}
         <div className="space-y-4">
-          <div className="panel p-4">
+          <div ref={signalsRef} className="panel p-4">
             <h3 className="font-display text-sm uppercase tracking-widest text-muted-foreground">
               Forecast · day {session.currentDay}
             </h3>
@@ -160,9 +206,13 @@ function TradeScreen() {
             </p>
           </div>
 
-          <OrderTicket referencePrices={today?.referencePrices ?? new Array(24).fill(0)} />
+          <div ref={orderTicketRef}>
+            <OrderTicket referencePrices={today?.referencePrices ?? new Array(24).fill(0)} />
+          </div>
         </div>
       </main>
+
+      {showTour && <OnboardingTour steps={tourSteps} onDone={dismissTour} />}
 
       {/* Exit confirm */}
       {confirmExit && (
