@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { useSession } from "@/store/session";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { LogoMark } from "@/components/LogoMark";
 import { PriceChart } from "@/components/PriceChart";
 
 export const Route = createFileRoute("/summary")({
@@ -66,7 +67,7 @@ function Summary() {
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="h-6 w-6 border border-amber bg-amber/20" />
+            <LogoMark />
             <span className="font-display text-lg font-semibold">SpotTrader</span>
             <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
               Session complete · {session.nickname}
