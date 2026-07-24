@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@/store/session";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { GridHz } from "@/components/GridHz";
+import { LogoMark } from "@/components/LogoMark";
 import { PriceChart } from "@/components/PriceChart";
 import { OrderTicket } from "@/components/OrderTicket";
 import { PositionsList } from "@/components/PositionsList";
@@ -75,7 +76,7 @@ function TradeScreen() {
       <header className="border-b border-border">
         <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 lg:flex lg:flex-wrap">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="h-6 w-6 shrink-0 border border-amber bg-amber/20" />
+            <LogoMark />
             <span className="font-display text-base font-semibold">SpotTrader</span>
             <span className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
               PT · {session.nickname}
