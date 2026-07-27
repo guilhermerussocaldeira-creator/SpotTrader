@@ -128,7 +128,7 @@ function Setup() {
                   }`}
                 >
                   <div className="tabular text-lg">
-                    €{c.toLocaleString()}
+                    €{c.toLocaleString("en-US")}
                   </div>
                 </button>
               ))}
