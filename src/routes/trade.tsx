@@ -135,7 +135,7 @@ function TradeScreen() {
             Exit
           </button>
           <div className="col-span-2 -mx-4 flex items-center gap-2 overflow-x-auto border-t border-border px-4 pt-3 sm:-mx-6 sm:px-6 lg:col-span-1 lg:ml-auto lg:mx-0 lg:border-t-0 lg:p-0">
-            <Stat label="Balance" value={`€${session.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
+            <Stat label="Balance" value={`€${session.balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
             <Stat
               label="Total P&L"
               value={`${totalPnl >= 0 ? "+" : ""}€${totalPnl.toFixed(2)}`}
