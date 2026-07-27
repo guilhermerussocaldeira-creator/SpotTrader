@@ -36,7 +36,7 @@ export function MeritOrder({
           Merit order · hour {String(hour).padStart(2, "0")}:00
         </h4>
         <span className="tabular text-xs text-muted-foreground">
-          demand ~ {demandMw.toLocaleString()} MW
+          demand ~ {demandMw.toLocaleString("en-US")} MW
         </span>
       </div>
       <svg viewBox={`0 0 ${width} ${height + 26}`} className="w-full">
