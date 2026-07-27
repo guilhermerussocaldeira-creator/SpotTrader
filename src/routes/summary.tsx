@@ -95,7 +95,7 @@ function Summary() {
             )}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {session.sessionLength} days · started €{session.startingCapital.toLocaleString()} · ended €
+            {session.sessionLength} days · started €{session.startingCapital.toLocaleString("en-US")} · ended €
             {session.balance.toFixed(2)}
           </p>
         </div>
