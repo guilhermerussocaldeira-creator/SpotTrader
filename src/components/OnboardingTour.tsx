@@ -54,7 +54,7 @@ export function OnboardingTour({ steps, onDone }: Props) {
   const cardTop = Math.min(Math.max(desiredTop, 16), Math.max(16, maxTop));
 
   return (
-    <div className="fixed inset-0 z-50">
+    <div className="fixed inset-0 z-50 pointer-events-none">
       {/* Spotlight box: a huge box-shadow dims everything except this rect */}
       <div
         className="absolute border-2 border-amber transition-all duration-300 pointer-events-none"
@@ -68,7 +68,7 @@ export function OnboardingTour({ steps, onDone }: Props) {
       />
 
       <div
-        className="panel-2 absolute w-[calc(100%-32px)] max-w-sm"
+        className="panel-2 absolute w-[calc(100%-32px)] max-w-sm pointer-events-auto"
         style={{
           left: Math.min(
             Math.max(16, rect.left),
