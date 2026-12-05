@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/store/session";
+import { eur } from "@/lib/format";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { GridHz } from "@/components/GridHz";
 import { LogoMark } from "@/components/LogoMark";
@@ -60,7 +61,7 @@ function TradeScreen() {
     {
       ref: signalsRef,
       title: "Read tomorrow's forecast",
-      body: "In a real market, wind and solar drive the price: low renewables usually means a tighter, pricier market, high renewables a looser, cheaper one. When wind and solar say ENTSO-E they are real forecasts. Otherwise they are simulated, so lean on yesterday's real prices.",
+      body: "In a real market, wind and solar drive the price: low renewables usually means a tighter, pricier market, high renewables a looser, cheaper one. " + (session?.realSignals ? "Here wind and solar are real ENTSO-E forecasts; temperature is simulated." : "Here the signals are simulated, so lean on yesterday's real prices."),
     },
     {
       ref: orderTicketRef,
@@ -152,10 +153,10 @@ function TradeScreen() {
             Exit
           </button>
           <div className="col-span-2 -mx-4 flex items-center gap-2 overflow-x-auto border-t border-border px-4 pt-3 sm:-mx-6 sm:px-6 lg:col-span-1 lg:ml-auto lg:mx-0 lg:border-t-0 lg:p-0">
-            <Stat label="Balance" value={`€${session.balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
+            <Stat label="Balance" value={eur(session.balance)} />
             <Stat
               label="Total P&L"
-              value={`${totalPnl >= 0 ? "+" : ""}€${totalPnl.toFixed(2)}`}
+              value={eur(totalPnl, { sign: true })}
               accent={totalPnl >= 0 ? "pos" : "neg"}
             />
             <Stat label="Day" value={`${session.currentDay} / ${session.sessionLength}`} />

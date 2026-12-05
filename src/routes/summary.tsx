@@ -4,6 +4,7 @@ import { useSession } from "@/store/session";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { LogoMark } from "@/components/LogoMark";
 import { PriceChart } from "@/components/PriceChart";
+import { eur } from "@/lib/format";
 
 export const Route = createFileRoute("/summary")({
   head: () => ({
@@ -89,14 +90,14 @@ function Summary() {
           </div>
           <h1 className="mt-1 font-display text-4xl">
             {totalPnl >= 0 ? (
-              <>You closed <span className="text-pnl-pos">+€{totalPnl.toFixed(2)}</span></>
+              <>You closed <span className="text-pnl-pos">{eur(totalPnl, { sign: true })}</span></>
             ) : (
-              <>You closed <span className="text-pnl-neg">–€{Math.abs(totalPnl).toFixed(2)}</span></>
+              <>You closed <span className="text-pnl-neg">{eur(totalPnl)}</span></>
             )}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {session.sessionLength} days · started €{session.startingCapital.toLocaleString("en-US")} · ended €
-            {session.balance.toFixed(2)}
+            {session.sessionLength} days · started {eur(session.startingCapital, { decimals: 0 })} · ended{" "}
+            {eur(session.balance)}
           </p>
         </div>
 
@@ -105,13 +106,13 @@ function Summary() {
           <Stat label="Win rate" value={`${winRate.toFixed(0)}%`} sub={`${wins} / ${filled} filled won`} />
           <Stat
             label="Best trade"
-            value={best ? `+€${(best.pnl ?? 0).toFixed(2)}` : "—"}
+            value={best ? eur(best.pnl ?? 0, { sign: true }) : "—"}
             sub={best ? `D${best.dayNumber} · ${String(best.hour).padStart(2, "0")}:00 · ${best.side}` : ""}
-            accent="pos"
+            accent={(best?.pnl ?? 0) >= 0 ? "pos" : "neg"}
           />
           <Stat
             label="Worst trade"
-            value={worst ? `€${(worst.pnl ?? 0).toFixed(2)}` : "—"}
+            value={worst ? eur(worst.pnl ?? 0, { sign: true }) : "—"}
             sub={worst ? `D${worst.dayNumber} · ${String(worst.hour).padStart(2, "0")}:00 · ${worst.side}` : ""}
             accent="neg"
           />

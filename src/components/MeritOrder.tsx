@@ -58,7 +58,7 @@ export function MeritOrder({
               opacity={0.85}
             />
             <text
-              x={r.x + r.w / 2}
+              x={Math.max(r.x + r.w / 2, 16)}
               y={r.y - 4}
               textAnchor="middle"
               fontSize="10"
@@ -68,7 +68,7 @@ export function MeritOrder({
               €{r.marginalCost}
             </text>
             <text
-              x={r.x + r.w / 2}
+              x={Math.max(r.x + r.w / 2, 18)}
               y={height + 14}
               textAnchor="middle"
               fontSize="10"

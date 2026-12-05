@@ -4,6 +4,7 @@ import { useSession } from "@/store/session";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { LogoMark } from "@/components/LogoMark";
 import { MeritOrder } from "@/components/MeritOrder";
+import { eur } from "@/lib/format";
 import { PriceChart } from "@/components/PriceChart";
 
 export const Route = createFileRoute("/settlement")({
@@ -77,7 +78,7 @@ function Settlement() {
             </span>
           </div>
           <div className="tabular text-sm text-muted-foreground">
-            balance €{session.balance.toFixed(2)}
+            balance {eur(session.balance)}
           </div>
         </div>
       </header>
@@ -85,8 +86,8 @@ function Settlement() {
       <main className="mx-auto max-w-6xl space-y-6 p-6">
         {/* Summary */}
         <div className="grid gap-px bg-border md:grid-cols-4">
-          <Stat label={`Day ${dayNumber} P&L`} value={`${dayPnl >= 0 ? "+" : ""}€${dayPnl.toFixed(2)}`} big accent={dayPnl >= 0 ? "pos" : "neg"} />
-          <Stat label="Balance" value={`€${session.balance.toFixed(2)}`} big />
+          <Stat label={`Day ${dayNumber} P&L`} value={eur(dayPnl, { sign: true })} big accent={dayPnl >= 0 ? "pos" : "neg"} />
+          <Stat label="Balance" value={eur(session.balance)} big />
           <Stat
             label={`Wind · ${session.realSignals ? "" : "simulated "}forecast → actual`}
             value={`${day.forecast.wind}% → ${day.actual.wind}%`}
@@ -194,7 +195,7 @@ function Settlement() {
                       </span>
                     )}
                     {p.status === "filled"
-                      ? `${(p.pnl ?? 0) >= 0 ? "+" : ""}€${(p.pnl ?? 0).toFixed(2)}`
+                      ? eur(p.pnl ?? 0, { sign: true })
                       : "—"}
                   </span>
                 </div>
