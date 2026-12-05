@@ -1,0 +1,432 @@
+{
+ "updatedAt": "2026-12-05T14:55:13.258Z",
+ "days": [
+  {
+   "date": "2026-10-07",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 182.41
+  },
+  {
+   "date": "2026-10-08",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 106.9
+  },
+  {
+   "date": "2026-10-09",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 108.84
+  },
+  {
+   "date": "2026-10-10",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 130.83
+  },
+  {
+   "date": "2026-10-11",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 141.49
+  },
+  {
+   "date": "2026-10-12",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 184.88
+  },
+  {
+   "date": "2026-10-13",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 168.83
+  },
+  {
+   "date": "2026-10-14",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 186.45
+  },
+  {
+   "date": "2026-10-15",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 193.61
+  },
+  {
+   "date": "2026-10-16",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 199.38
+  },
+  {
+   "date": "2026-10-17",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 107.15
+  },
+  {
+   "date": "2026-10-18",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 76.29
+  },
+  {
+   "date": "2026-10-19",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 216.66
+  },
+  {
+   "date": "2026-10-20",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 195.52
+  },
+  {
+   "date": "2026-10-21",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 146.97
+  },
+  {
+   "date": "2026-10-22",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 155.63
+  },
+  {
+   "date": "2026-10-23",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 110.09
+  },
+  {
+   "date": "2026-10-24",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 137.19
+  },
+  {
+   "date": "2026-10-25",
+   "resolution": "quarter-hourly",
+   "hours": 25,
+   "hasEs": true,
+   "avgPt": 111.88
+  },
+  {
+   "date": "2026-10-26",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 196.86
+  },
+  {
+   "date": "2026-10-27",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 207.26
+  },
+  {
+   "date": "2026-10-28",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 200.45
+  },
+  {
+   "date": "2026-10-29",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 240.24
+  },
+  {
+   "date": "2026-10-30",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 249.28
+  },
+  {
+   "date": "2026-10-31",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 208.98
+  },
+  {
+   "date": "2026-11-01",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 163.19
+  },
+  {
+   "date": "2026-11-02",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 177.06
+  },
+  {
+   "date": "2026-11-03",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 186.49
+  },
+  {
+   "date": "2026-11-04",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 257.55
+  },
+  {
+   "date": "2026-11-05",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 254.12
+  },
+  {
+   "date": "2026-11-06",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 248.64
+  },
+  {
+   "date": "2026-11-07",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 232.58
+  },
+  {
+   "date": "2026-11-08",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 200.07
+  },
+  {
+   "date": "2026-11-09",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 179.67
+  },
+  {
+   "date": "2026-11-10",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 171.39
+  },
+  {
+   "date": "2026-11-11",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 210.94
+  },
+  {
+   "date": "2026-11-12",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 116.16
+  },
+  {
+   "date": "2026-11-13",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 186.04
+  },
+  {
+   "date": "2026-11-14",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 169.48
+  },
+  {
+   "date": "2026-11-15",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 91.37
+  },
+  {
+   "date": "2026-11-16",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 132.55
+  },
+  {
+   "date": "2026-11-17",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 64.56
+  },
+  {
+   "date": "2026-11-18",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 52.13
+  },
+  {
+   "date": "2026-11-19",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 32.68
+  },
+  {
+   "date": "2026-11-20",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 141.71
+  },
+  {
+   "date": "2026-11-21",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 148.44
+  },
+  {
+   "date": "2026-11-22",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 65.14
+  },
+  {
+   "date": "2026-11-23",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 205.62
+  },
+  {
+   "date": "2026-11-24",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 210.14
+  },
+  {
+   "date": "2026-11-25",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 110.87
+  },
+  {
+   "date": "2026-11-26",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 194.35
+  },
+  {
+   "date": "2026-11-27",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 223.64
+  },
+  {
+   "date": "2026-11-28",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 211.39
+  },
+  {
+   "date": "2026-11-29",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 208.89
+  },
+  {
+   "date": "2026-11-30",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 228.01
+  },
+  {
+   "date": "2026-12-01",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 227.85
+  },
+  {
+   "date": "2026-12-02",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 223.91
+  },
+  {
+   "date": "2026-12-03",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 235.82
+  },
+  {
+   "date": "2026-12-04",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 240.17
+  },
+  {
+   "date": "2026-12-05",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 220.58
+  },
+  {
+   "date": "2026-12-06",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 210.25
+  }
+ ]
+}
