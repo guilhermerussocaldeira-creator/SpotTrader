@@ -8,15 +8,28 @@
 // O parser deteta a resolução pelo número de linhas (23/24/25 ou 92/96/100 por causa das mudanças de hora).
 
 export function parseMarginalPdbc(text) {
+  // Ficheiros da OMIE podem trazer linhas de cabeçalho/emissão, uma linha de colunas, decimais com vírgula
+  // e uma linha final vazia (";;;;"). Só aceitamos como dados as linhas que começam por um ano de 4 dígitos.
+  const num = (s) => Number(String(s).replace(",", "."));
   const rows = [];
+  let colPt = 4, colEs = 5, orderFromHeader = false;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
-    if (!line || line.startsWith("*") || /^MARGINALPDBC/i.test(line)) continue;
-    const f = line.split(";").map((s) => s.trim()).filter((s, i, a) => !(s === "" && i === a.length - 1));
-    if (f.length < 6) continue;
-    const [y, m, d, period, pt, es] = f;
-    const num = (s) => Number(String(s).replace(",", "."));
-    const row = { y: +y, m: +m, d: +d, period: +period, pt: num(pt), es: num(es) };
+    if (!line) continue;
+    const f = line.split(";").map((s) => s.trim());
+    if (!/^\d{4}$/.test(f[0])) {
+      // Se houver uma linha de colunas que diga qual é PT e qual é ES, usamo-la.
+      if (/^a[ñn]o$/i.test(f[0]) || /^year$/i.test(f[0])) {
+        const isPt = (c) => /portug/i.test(c) || /PT$/i.test(c);
+        const isEs = (c) => /espa/i.test(c) || /ES$/i.test(c);
+        const pt = f.findIndex((c, i) => i >= 4 && isPt(c));
+        const es = f.findIndex((c, i) => i >= 4 && isEs(c));
+        if (pt >= 0 && es >= 0) { colPt = pt; colEs = es; orderFromHeader = true; }
+      }
+      continue;
+    }
+    if (f.length < 6) throw new Error(`Linha de dados incompleta no ficheiro OMIE: "${line}"`);
+    const row = { y: +f[0], m: +f[1], d: +f[2], period: +f[3], pt: num(f[colPt]), es: num(f[colEs]) };
     if ([row.y, row.m, row.d, row.period, row.pt, row.es].some((v) => !Number.isFinite(v))) {
       throw new Error(`Linha inválida no ficheiro OMIE: "${line}"`);
     }
@@ -50,7 +63,7 @@ export function parseMarginalPdbc(text) {
     }
   }
 
-  return { date, resolution, periodCount: n, periods, hourly };
+  return { date, resolution, periodCount: n, columnOrderFromHeader: orderFromHeader, periods, hourly };
 }
 
 export function ymd(date) {
