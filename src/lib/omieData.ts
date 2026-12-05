@@ -31,6 +31,7 @@ export interface RealWindow {
   prices: number[][]; // 24 hourly prices per date
   priorPrices: number[]; // the day before the reference day, for the 48h chart
   signals?: DaySignals[]; // real ENTSO-E wind/solar per date, only when every day of the window has them
+  weekAgoPrices?: number[][]; // prices of the same weekday one week before each date (aligned with `prices`)
 }
 
 // GitHub raw serves the freshest data (the repo is public); the copy bundled with the build is the fallback.
@@ -115,30 +116,51 @@ const toMs = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 
 /** Picks a random run of `count` consecutive full 24h days and loads their prices. */
 export async function loadRealWindow(market: RealMarket, tradingDays: number): Promise<RealWindow> {
+  const WEEK = 7;
   const count = tradingDays + 2; // + one reference day + one prior day (chart history)
   const index = await getJson<OmieIndex>("index.json");
 
   const usable = index.days.filter((d) => d.hours === 24 && (market === "PT" || d.hasEs));
   const set = new Set(usable.map((d) => toMs(d.date)));
-  const starts = usable.map((d) => toMs(d.date)).filter((t0) => {
-    for (let i = 1; i < count; i++) if (!set.has(t0 + i * DAY_MS)) return false;
+  // Prefer windows that also have the 7 days before them (for "same hour last week"); fall back to windows without
+  const runOk = (t0: number, n: number) => {
+    for (let i = 0; i < n; i++) if (!set.has(t0 + i * DAY_MS)) return false;
     return true;
-  });
-  if (!starts.length) throw new Error("No run of consecutive OMIE days is available");
+  };
+  const allStarts = usable.map((d) => toMs(d.date));
+  const withWeek = allStarts.filter((t0) => runOk(t0 - WEEK * DAY_MS, count + WEEK));
+  const without = allStarts.filter((t0) => runOk(t0, count));
+  if (!without.length) throw new Error("No run of consecutive OMIE days is available");
+  const useWeek = withWeek.length > 0;
+  const pool = useWeek ? withWeek : without;
 
-  const start = starts[Math.floor(Math.random() * starts.length)];
+  const start = pool[Math.floor(Math.random() * pool.length)];
   const dates = Array.from({ length: count }, (_, i) => new Date(start + i * DAY_MS).toISOString().slice(0, 10));
+  const weekDates = useWeek
+    ? Array.from({ length: WEEK }, (_, i) => new Date(start + (i - WEEK) * DAY_MS).toISOString().slice(0, 10))
+    : [];
 
-  const files = await Promise.all(dates.map((d) => getJson<OmieDayFile>(`${d}.json`)));
-  const prices = files.map((f) => {
+  const readPrices = (f: OmieDayFile) => {
     const arr = f.hourly.map((x) => (market === "PT" ? x.pt : x.es));
     if (arr.length !== 24 || arr.some((v) => v == null || !Number.isFinite(v))) {
       throw new Error(`Incomplete OMIE prices for ${f.date}`);
     }
     return arr as number[];
-  });
+  };
+  const files = await Promise.all([...weekDates, ...dates].map((d) => getJson<OmieDayFile>(`${d}.json`)));
+  const all = files.map(readPrices); // [7 week-before days][count window days]
+  const prices = all.slice(weekDates.length);
+  // prices[k+1] is day k, so the same hour one week earlier is all[k + 1]
+  const weekAgoAll = useWeek ? all.slice(1, all.length - WEEK) : undefined;
+
   const signals = await loadSignals(market, dates);
-  return { dates: dates.slice(1), prices: prices.slice(1), priorPrices: prices[0], signals: signals?.slice(1) };
+  return {
+    dates: dates.slice(1),
+    prices: prices.slice(1),
+    priorPrices: prices[0],
+    signals: signals?.slice(1),
+    weekAgoPrices: weekAgoAll?.slice(0, prices.length - 1),
+  };
 }
 
 export interface LatestExample {

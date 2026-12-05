@@ -4,7 +4,7 @@ import { FillMeter } from "@/components/FillMeter";
 import { eur } from "@/lib/format";
 import { MARGIN_PER_MWH, MAX_ORDER_MWH, availableMwh, openVolume } from "@/lib/risk";
 
-export function OrderTicket({ referencePrices }: { referencePrices: number[] }) {
+export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrices: number[]; weekAgoPrices?: number[] }) {
   const submit = useSession((s) => s.submitOrder);
   const days = useSession((s) => s.session?.days ?? []);
   const priorDay = useSession((s) => s.session?.priorDayPrices);
@@ -24,6 +24,7 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
   const volume = Math.max(1, Math.min(wantedVolume, Math.max(1, maxVolume)));
 
   const ref = referencePrices[hour] ?? 0;
+  const weekAgo = weekAgoPrices?.[hour];
   const limitPrice = useMemo(() => {
     const offset = side === "buy" ? agg : -agg;
     return Math.round((ref + offset) * 100) / 100; // cents, so prices near zero keep their sign
@@ -149,6 +150,12 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Reference</div>
           <div className="tabular mt-1 text-lg">{eur(ref)}</div>
           <div className="text-[10px] text-muted-foreground">yesterday · same hour</div>
+          {weekAgo != null && (
+            <div className="mt-1 text-[10px] text-muted-foreground">
+              last week · same hour: <span className="tabular text-foreground">{eur(weekAgo)}</span>{" "}
+              <span className="tabular">({eur(weekAgo - ref, { sign: true, decimals: 0 })} vs yesterday)</span>
+            </div>
+          )}
         </div>
         <div className="bg-surface-2 p-3">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Limit price</div>

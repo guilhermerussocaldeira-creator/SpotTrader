@@ -233,7 +233,10 @@ function TradeScreen() {
           </div>
 
           <div ref={orderTicketRef}>
-            <OrderTicket referencePrices={today?.referencePrices ?? new Array(24).fill(0)} />
+            <OrderTicket
+              referencePrices={today?.referencePrices ?? new Array(24).fill(0)}
+              weekAgoPrices={session.realWeekAgo?.[session.currentDay]}
+            />
           </div>
         </div>
       </main>

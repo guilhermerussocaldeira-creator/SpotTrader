@@ -5,6 +5,7 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { LogoMark } from "@/components/LogoMark";
 import { PriceChart } from "@/components/PriceChart";
 import { eur } from "@/lib/format";
+import { reviewSession, type Outcome } from "@/lib/review";
 
 export const Route = createFileRoute("/summary")({
   head: () => ({
@@ -57,6 +58,8 @@ function Summary() {
       ...settled.map((d) => ({ label: `Day ${d.dayNumber}`, price: d.balanceAtClose! })),
     ];
   }, [session]);
+
+  const review = useMemo(() => reviewSession(session), [session]);
 
   const onNew = () => {
     clear();
@@ -125,6 +128,72 @@ function Summary() {
           <PriceChart data={chart} height={280} xInterval={chart.length > 10 ? 1 : 0} />
         </div>
 
+        <div className="panel p-4">
+          <h3 className="mb-3 font-display text-sm uppercase tracking-widest text-muted-foreground">
+            What the session tells you
+          </h3>
+          <ul className="space-y-2 text-sm leading-relaxed text-muted-foreground">
+            {review.insights.map((t, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="text-amber">›</span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {review.rows.length > 0 && (
+          <div className="panel overflow-x-auto">
+            <div className="border-b border-border px-4 py-3">
+              <h3 className="font-display text-sm uppercase tracking-widest text-muted-foreground">Order by order</h3>
+            </div>
+            <table className="tabular w-full min-w-[720px] text-sm">
+              <thead>
+                <tr className="text-left text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <th className="px-4 py-2 font-normal">Order</th>
+                  <th className="px-2 py-2 text-right font-normal">Ref</th>
+                  <th className="px-2 py-2 text-right font-normal">Limit</th>
+                  <th className="px-2 py-2 text-right font-normal">Settled</th>
+                  <th className="px-2 py-2 font-normal">Result</th>
+                  <th className="px-4 py-2 text-right font-normal">P&amp;L / if filled</th>
+                </tr>
+              </thead>
+              <tbody>
+                {review.rows.map((r) => (
+                  <tr key={r.p.id} className="border-t border-border">
+                    <td className="px-4 py-2">
+                      D{r.p.dayNumber}
+                      {r.weekday ? ` ${r.weekday}` : ""} · {String(r.p.hour).padStart(2, "0")}:00 ·{" "}
+                      <span className={r.p.side === "buy" ? "text-amber" : "text-teal"}>{r.p.side}</span> {r.p.volumeMwh} MWh
+                    </td>
+                    <td className="px-2 py-2 text-right text-muted-foreground">{r.p.referencePrice.toFixed(2)}</td>
+                    <td className="px-2 py-2 text-right text-muted-foreground">{r.p.limitPrice.toFixed(2)}</td>
+                    <td className="px-2 py-2 text-right">{(r.p.settledPrice ?? 0).toFixed(2)}</td>
+                    <td className="px-2 py-2">
+                      <OutcomeTag o={r.outcome} stopped={r.p.stoppedOut} />
+                    </td>
+                    <td
+                      className={`px-4 py-2 text-right ${
+                        r.p.status === "filled"
+                          ? (r.p.pnl ?? 0) >= 0
+                            ? "text-pnl-pos"
+                            : "text-pnl-neg"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      {r.p.status === "filled" ? eur(r.p.pnl ?? 0, { sign: true }) : `(${eur(r.asIfFilled, { sign: true })})`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="border-t border-border px-4 py-3 text-[11px] text-muted-foreground">
+              Won / lost = filled orders. Missed = did not fill but would have made money (limit too tight). Dodged = did not
+              fill and would have lost money. Numbers in brackets are what an unfilled order would have made.
+            </p>
+          </div>
+        )}
+
         <div className="flex justify-end gap-3">
           <Link
             to="/"
@@ -142,6 +211,24 @@ function Summary() {
         </div>
       </main>
     </div>
+  );
+}
+
+const OUTCOME_STYLE: Record<Outcome, { label: string; cls: string }> = {
+  won: { label: "won", cls: "border-teal text-teal" },
+  lost: { label: "lost", cls: "border-pnl-neg text-pnl-neg" },
+  missed: { label: "missed", cls: "border-amber text-amber" },
+  dodged: { label: "dodged", cls: "border-border-strong text-muted-foreground" },
+  flat: { label: "flat", cls: "border-border-strong text-muted-foreground" },
+};
+
+function OutcomeTag({ o, stopped }: { o: Outcome; stopped?: boolean }) {
+  const s = OUTCOME_STYLE[o];
+  return (
+    <span className={`border px-1.5 py-0.5 text-[10px] uppercase tracking-widest ${s.cls}`}>
+      {s.label}
+      {stopped ? " · stop-out" : ""}
+    </span>
   );
 }
 
