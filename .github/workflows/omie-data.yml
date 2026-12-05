@@ -2,9 +2,9 @@ name: Atualizar preços OMIE
 
 on:
   schedule:
-    # O resultado do mercado diário de D+1 sai por volta das 13h CET. Corre duas vezes (a segunda é repetição de segurança).
-    - cron: "30 12 * * *"
-    - cron: "30 15 * * *"
+    # O resultado do mercado diário de D+1 sai entre as 13h e as 15h CET. Corre duas vezes (a segunda é repetição de segurança).
+    - cron: "30 14 * * *"
+    - cron: "0 17 * * *"
   workflow_dispatch:
     inputs:
       days:
