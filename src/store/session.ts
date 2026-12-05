@@ -47,6 +47,7 @@ export interface Session {
   realDates?: string[]; // delivery date per day number (index 0 = reference day)
   realPrices?: number[][]; // real hourly prices per day number (index 0 = reference day)
   priorDayPrices?: number[]; // the day before the reference day (for the 48h chart)
+  realWeekAgo?: number[][]; // same weekday one week earlier, per day number (index 0 = reference day)
   realSignals?: DaySignals[]; // real ENTSO-E wind/solar per day number (index 0 = reference day); absent = simulated
 }
 
@@ -57,7 +58,7 @@ interface Store {
     market: Market;
     startingCapital: number;
     sessionLength: number;
-    real?: { dates: string[]; prices: number[][]; priorPrices: number[]; signals?: DaySignals[] };
+    real?: { dates: string[]; prices: number[][]; priorPrices: number[]; signals?: DaySignals[]; weekAgoPrices?: number[][] };
   }) => void;
   clearSession: () => void;
   submitOrder: (order: Omit<Position, "id" | "status" | "referencePrice" | "dayNumber"> & { referencePrice: number }) => void;
@@ -140,6 +141,7 @@ export const useSession = create<Store>((set, get) => ({
         realDates: real?.dates,
         realPrices: real?.prices,
         realSignals: real?.signals,
+        realWeekAgo: real?.weekAgoPrices,
         priorDayPrices: real ? real.priorPrices : generateDay(id, -1).settledPrices,
       },
     });
@@ -190,7 +192,8 @@ export const useSession = create<Store>((set, get) => ({
       if (p.side === "buy") filled = px <= p.limitPrice;
       else filled = px >= p.limitPrice;
       if (!filled) return { ...p, status: "unfilled" as const, settledPrice: px, pnl: 0 };
-      const rawPnl = (px - p.referencePrice) * p.volumeMwh * (p.side === "buy" ? 1 : -1);
+      // A buy is good when it clears BELOW yesterday's price, a sell when it clears ABOVE it
+      const rawPnl = (p.referencePrice - px) * p.volumeMwh * (p.side === "buy" ? 1 : -1);
       // Stop-out: an order can never lose more than the margin reserved for it, so the balance cannot go negative
       const maxLoss = -p.volumeMwh * MARGIN_PER_MWH;
       const stoppedOut = rawPnl < maxLoss;

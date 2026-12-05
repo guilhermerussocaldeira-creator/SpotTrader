@@ -91,7 +91,7 @@ function PreviewPanel() {
     const settled = ex.prices[o.hour];
     const limit = ref; // neutral bid: limit = yesterday's price
     const filled = o.side === "buy" ? settled <= limit : settled >= limit;
-    const pnl = (settled - ref) * EXAMPLE_VOLUME * (o.side === "buy" ? 1 : -1);
+    const pnl = (ref - settled) * EXAMPLE_VOLUME * (o.side === "buy" ? 1 : -1);
     return { ...o, limit, settled, filled, pnl };
   });
   const peak = ex.prices.indexOf(Math.max(...ex.prices));
