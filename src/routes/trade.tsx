@@ -179,7 +179,7 @@ function TradeScreen() {
                 Price · last 48h
               </h2>
               <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                € / MWh · teal = settled · dashed = future
+                € / MWh · teal = settled (real OMIE) · empty = day you trade
               </span>
             </div>
             <PriceChart data={chartData} />
