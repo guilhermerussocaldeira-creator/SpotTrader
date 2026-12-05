@@ -16,9 +16,12 @@ export function GridHz() {
   const color =
     Math.abs(drift) < 0.01 ? "text-teal" : Math.abs(drift) < 0.03 ? "text-foreground" : "text-amber";
   return (
-    <div className="flex items-center gap-2 border border-border px-3 py-1.5">
+    <div
+      className="flex items-center gap-2 border border-border px-3 py-1.5"
+      title="Simulated grid frequency, decorative only. Not a real measurement."
+    >
       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal" />
-      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Grid</span>
+      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Grid · sim</span>
       <span className={`tabular text-sm ${color}`}>{hz.toFixed(3)} Hz</span>
     </div>
   );

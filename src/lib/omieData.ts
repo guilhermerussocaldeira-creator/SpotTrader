@@ -80,3 +80,31 @@ export async function loadRealWindow(market: RealMarket, tradingDays: number): P
   });
   return { dates: dates.slice(1), prices: prices.slice(1), priorPrices: prices[0] };
 }
+
+export interface LatestExample {
+  date: string; // most recent complete day
+  refDate: string; // the day before it
+  prices: number[]; // 24 hourly PT prices of `date`
+  refPrices: number[]; // 24 hourly PT prices of `refDate`
+}
+
+/** The latest complete real day plus the day before it, for the landing page example. */
+export async function loadLatestExample(): Promise<LatestExample> {
+  const index = await getJson<OmieIndex>("index.json");
+  const usable = index.days.filter((d) => d.hours === 24);
+  const set = new Set(usable.map((d) => toMs(d.date)));
+  const latest = usable
+    .map((d) => toMs(d.date))
+    .filter((t) => set.has(t - DAY_MS))
+    .sort((a, b) => b - a)[0];
+  if (latest == null) throw new Error("No complete pair of OMIE days");
+  const date = new Date(latest).toISOString().slice(0, 10);
+  const refDate = new Date(latest - DAY_MS).toISOString().slice(0, 10);
+  const [d, r] = await Promise.all([getJson<OmieDayFile>(`${date}.json`), getJson<OmieDayFile>(`${refDate}.json`)]);
+  const toArr = (f: OmieDayFile) => f.hourly.map((x) => x.pt as number);
+  const prices = toArr(d), refPrices = toArr(r);
+  if (prices.length !== 24 || refPrices.length !== 24 || [...prices, ...refPrices].some((v) => !Number.isFinite(v))) {
+    throw new Error("Incomplete example prices");
+  }
+  return { date, refDate, prices, refPrices };
+}

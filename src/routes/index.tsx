@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { loadLatestExample, type LatestExample } from "@/lib/omieData";
 import { GridHz } from "@/components/GridHz";
 import { LogoMark } from "@/components/LogoMark";
 
@@ -22,24 +24,107 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-// Sparkline generated deterministically for the preview panel
-const SAMPLE = [42, 40, 38, 36, 35, 34, 36, 44, 68, 82, 78, 62, 48, 44, 46, 52, 60, 74, 92, 118, 112, 88, 66, 52];
-
-function Sparkline() {
-  const min = Math.min(...SAMPLE);
-  const max = Math.max(...SAMPLE);
+function Sparkline({ data, mark }: { data: number[]; mark?: number }) {
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const span = Math.max(1, max - min);
   const w = 320;
   const h = 80;
-  const pts = SAMPLE.map((v, i) => {
-    const x = (i / (SAMPLE.length - 1)) * w;
-    const y = h - ((v - min) / (max - min)) * h;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
+  const y = (v: number) => h - ((v - min) / span) * h;
+  const pts = data
+    .map((v, i) => `${((i / (data.length - 1)) * w).toFixed(1)},${y(v).toFixed(1)}`)
+    .join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-20 w-full">
       <polyline points={pts} fill="none" stroke="var(--color-teal)" strokeWidth={1.5} />
-      <circle cx={((19 / 23) * w).toFixed(1)} cy={(h - ((118 - min) / (max - min)) * h).toFixed(1)} r={3} fill="var(--color-amber)" />
+      {mark != null && (
+        <circle cx={((mark / (data.length - 1)) * w).toFixed(1)} cy={y(data[mark]).toFixed(1)} r={3} fill="var(--color-amber)" />
+      )}
     </svg>
+  );
+}
+
+const EXAMPLE_VOLUME = 10; // MWh per example order
+
+// Preview card: a worked example on the latest real OMIE day, so every number on it is real.
+function PreviewPanel() {
+  const [ex, setEx] = useState<LatestExample | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadLatestExample()
+      .then((e) => alive && setEx(e))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (failed) {
+    return (
+      <div className="panel p-4">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+          Illustration only · real prices could not be loaded
+        </div>
+        <div className="mt-6 text-sm text-muted-foreground">
+          In the terminal you bid on real OMIE day-ahead prices: a buy fills if the settled price is at or below
+          your limit, a sell if it is at or above.
+        </div>
+      </div>
+    );
+  }
+  if (!ex) {
+    return (
+      <div className="panel p-4">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Loading real prices…</div>
+        <div className="mt-2 h-20 animate-pulse bg-surface-2" />
+      </div>
+    );
+  }
+
+  const orders = [
+    { hour: 19, side: "buy" as const },
+    { hour: 3, side: "sell" as const },
+  ].map((o) => {
+    const ref = ex.refPrices[o.hour];
+    const settled = ex.prices[o.hour];
+    const limit = ref; // neutral bid: limit = yesterday's price
+    const filled = o.side === "buy" ? settled <= limit : settled >= limit;
+    const pnl = (settled - ref) * EXAMPLE_VOLUME * (o.side === "buy" ? 1 : -1);
+    return { ...o, limit, settled, filled, pnl };
+  });
+  const peak = ex.prices.indexOf(Math.max(...ex.prices));
+
+  return (
+    <div className="panel p-4">
+      <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-widest text-muted-foreground">
+        <span>PT · {ex.date} · real OMIE prices</span>
+        <span className="text-teal">● settled</span>
+      </div>
+      <Sparkline data={ex.prices} mark={peak} />
+      <div className="mt-4 border-t border-border pt-3">
+        <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+          Example orders · {EXAMPLE_VOLUME} MWh · limit = {ex.refDate} price
+        </div>
+        {orders.map((o) => (
+          <div key={o.hour} className="mt-1 grid grid-cols-[60px_60px_1fr_1fr] items-baseline gap-2 text-sm">
+            <span className="tabular">{String(o.hour).padStart(2, "0")}:00</span>
+            <span className={`text-xs uppercase tracking-widest ${o.side === "buy" ? "text-amber" : "text-teal"}`}>
+              {o.side}
+            </span>
+            <span className="tabular text-right text-muted-foreground">limit €{o.limit.toFixed(2)}</span>
+            {o.filled ? (
+              <span className={`tabular text-right ${o.pnl >= 0 ? "text-pnl-pos" : "text-pnl-neg"}`}>
+                {o.pnl >= 0 ? "+" : "−"}€{Math.abs(o.pnl).toFixed(2)}
+              </span>
+            ) : (
+              <span className="tabular text-right text-muted-foreground">not filled</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -94,7 +179,7 @@ function Landing() {
             <div className="mt-10 grid grid-cols-3 gap-px bg-border">
               {[
                 { k: "Auction", v: "uniform-price" },
-                { k: "Signals", v: "wind · solar · temp" },
+                { k: "Signals", v: "simulated for now" },
                 { k: "Fill logic", v: "limit-order" },
               ].map((s) => (
                 <div key={s.k} className="bg-surface p-3">
@@ -108,41 +193,14 @@ function Landing() {
           </div>
 
           {/* Preview panel */}
-          <div className="panel p-4">
-            <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-widest text-muted-foreground">
-              <span>PT · 15-Nov · day 3 / 7</span>
-              <span className="text-teal">● settled</span>
-            </div>
-            <Sparkline />
-            <div className="mt-4 border-t border-border pt-3">
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-                Filled position
-              </div>
-              <div className="mt-1 grid grid-cols-[60px_60px_1fr_1fr] items-baseline gap-2 text-sm">
-                <span className="tabular">19:00</span>
-                <span className="text-xs uppercase tracking-widest text-amber">BUY</span>
-                <span className="tabular text-right text-muted-foreground">
-                  limit €72.00
-                </span>
-                <span className="tabular text-right text-pnl-pos">+€920.00</span>
-              </div>
-              <div className="mt-1 grid grid-cols-[60px_60px_1fr_1fr] items-baseline gap-2 text-sm">
-                <span className="tabular">03:00</span>
-                <span className="text-xs uppercase tracking-widest text-teal">SELL</span>
-                <span className="tabular text-right text-muted-foreground">
-                  limit €42.00
-                </span>
-                <span className="tabular text-right text-muted-foreground">not filled</span>
-              </div>
-            </div>
-          </div>
+          <PreviewPanel />
         </div>
 
         <section id="how" className="mt-24 grid gap-6 md:grid-cols-3">
           {[
             {
               t: "1 · Read the signals",
-              d: "Every day you see tomorrow's wind %, solar %, and temperature forecast — the same drivers real traders watch before gate closure.",
+              d: "Every day you see wind %, solar % and temperature signals (simulated for now) plus yesterday's real prices — the references real traders anchor on before gate closure.",
             },
             {
               t: "2 · Price your bid",
