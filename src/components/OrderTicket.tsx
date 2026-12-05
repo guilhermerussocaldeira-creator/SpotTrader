@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSession, type Side } from "@/store/session";
 import { FillMeter } from "@/components/FillMeter";
+import { eur } from "@/lib/format";
 import { MARGIN_PER_MWH, MAX_ORDER_MWH, availableMwh, openVolume } from "@/lib/risk";
 
 export function OrderTicket({ referencePrices }: { referencePrices: number[] }) {
@@ -25,7 +26,7 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
   const ref = referencePrices[hour] ?? 0;
   const limitPrice = useMemo(() => {
     const offset = side === "buy" ? agg : -agg;
-    return Math.round((ref + offset) * 10) / 10;
+    return Math.round((ref + offset) * 100) / 100; // cents, so prices near zero keep their sign
   }, [ref, agg, side]);
 
   // Day-over-day moves, hour by hour, across every settled day seen so far (incl. the day before day 0)
@@ -146,13 +147,13 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
       <div className="mt-4 grid grid-cols-2 gap-px bg-border">
         <div className="bg-surface-2 p-3">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Reference</div>
-          <div className="tabular mt-1 text-lg">€{ref.toFixed(2)}</div>
+          <div className="tabular mt-1 text-lg">{eur(ref)}</div>
           <div className="text-[10px] text-muted-foreground">yesterday · same hour</div>
         </div>
         <div className="bg-surface-2 p-3">
           <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Limit price</div>
           <div className={`tabular mt-1 text-lg ${side === "buy" ? "text-amber" : "text-teal"}`}>
-            €{limitPrice.toFixed(2)}
+            {eur(limitPrice)}
           </div>
           <div className="text-[10px] text-muted-foreground">
             {side === "buy" ? "fill if settled ≤ limit" : "fill if settled ≥ limit"}
