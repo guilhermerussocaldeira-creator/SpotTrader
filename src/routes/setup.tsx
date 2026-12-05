@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { loadRealWindow } from "@/lib/omieData";
 import { useSession, type Market } from "@/store/session";
 import { LogoMark } from "@/components/LogoMark";
 
@@ -33,11 +34,24 @@ function Setup() {
   const [capital, setCapital] = useState(10000);
   const [length, setLength] = useState(7);
 
-  const canStart = nickname.trim().length >= 2;
+  const [loading, setLoading] = useState(false);
+  const [fallbackNote, setFallbackNote] = useState(false);
 
-  const onStart = () => {
+  const canStart = nickname.trim().length >= 2 && !loading;
+
+  const onStart = async () => {
     if (!canStart) return;
-    start({ nickname: nickname.trim(), market, startingCapital: capital, sessionLength: length });
+    setLoading(true);
+    let real: { dates: string[]; prices: number[][] } | undefined;
+    if (market === "PT" || market === "ES") {
+      try {
+        real = await loadRealWindow(market, length);
+      } catch {
+        // Offline or data unavailable: fall back to simulated prices instead of blocking the player
+        setFallbackNote(true);
+      }
+    }
+    start({ nickname: nickname.trim(), market, startingCapital: capital, sessionLength: length, real });
     navigate({ to: "/trade" });
   };
 
@@ -64,7 +78,7 @@ function Setup() {
         </div>
         <h1 className="font-display text-4xl">Configure your desk</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Everything runs on synthetic prices. Nothing here is stored or shared.
+          Prices are real OMIE day-ahead results from a random historical stretch. Nothing here is stored or shared.
         </p>
 
         <div className="mt-10 space-y-8">
@@ -86,7 +100,7 @@ function Setup() {
             <div className="mt-2 grid grid-cols-3 gap-px bg-border">
               {([
                 { id: "PT", label: "Portugal", enabled: true },
-                { id: "ES", label: "Spain", enabled: false },
+                { id: "ES", label: "Spain", enabled: true },
                 { id: "UK", label: "United Kingdom", enabled: false },
               ] as { id: Market; label: string; enabled: boolean }[]).map((m) => {
                 const active = market === m.id;
@@ -161,8 +175,13 @@ function Setup() {
             onClick={onStart}
             className="w-full border border-amber bg-amber py-3 font-display text-sm uppercase tracking-widest text-amber-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Begin trading →
+            {loading ? "Loading real OMIE prices…" : "Begin trading →"}
           </button>
+          {fallbackNote && (
+            <p className="text-xs text-muted-foreground">
+              Real prices could not be loaded, using simulated prices instead.
+            </p>
+          )}
         </div>
       </main>
     </div>

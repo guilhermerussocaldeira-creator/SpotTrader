@@ -9,13 +9,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Bid into a synthetic Iberian day-ahead electricity auction. Read the renewables forecast, place limit orders, and see how the market clears.",
+          "Bid into the Iberian day-ahead electricity auction using real OMIE prices. Read the renewables forecast, place limit orders, and see how the market clears.",
       },
       { property: "og:title", content: "SpotTrader — day-ahead energy paper trading" },
       {
         property: "og:description",
         content:
-          "A dark-terminal paper-trading sim for the day-ahead power market. Fill-or-no-fill limit orders, seeded synthetic prices, merit-order settlement.",
+          "A dark-terminal paper-trading sim for the day-ahead power market. Fill-or-no-fill limit orders, real OMIE day-ahead prices, merit-order settlement.",
       },
     ],
   }),
@@ -64,7 +64,7 @@ function Landing() {
           <div>
             <div className="mb-4 inline-flex items-center gap-2 border border-border px-2 py-1 text-[10px] uppercase tracking-widest text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-              Iberian market · synthetic prices · portfolio piece
+              Iberian market · real OMIE prices · portfolio piece
             </div>
             <h1 className="font-display text-5xl leading-tight sm:text-6xl">
               Trade tomorrow's <span className="text-amber">power</span>,{" "}
@@ -161,7 +161,7 @@ function Landing() {
         </section>
 
         <footer className="mt-24 border-t border-border pt-6 text-xs text-muted-foreground">
-          Portfolio project · synthetic prices calibrated to Iberian day-ahead patterns · no real
+          Portfolio project · real OMIE day-ahead prices, updated daily · wind and solar signals simulated · no real
           money involved.
         </footer>
       </main>

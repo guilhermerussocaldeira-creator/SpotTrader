@@ -73,7 +73,7 @@ function Settlement() {
             <LogoMark />
             <span className="font-display text-lg font-semibold">SpotTrader</span>
             <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Day {dayNumber} · settled
+              Day {dayNumber} · settled{session.realDates && dayNumber != null ? ` · ${session.realDates[dayNumber]}` : ""}
             </span>
           </div>
           <div className="tabular text-sm text-muted-foreground">

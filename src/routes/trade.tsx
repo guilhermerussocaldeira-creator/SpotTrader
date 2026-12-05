@@ -60,7 +60,7 @@ function TradeScreen() {
     {
       ref: signalsRef,
       title: "Read tomorrow's forecast",
-      body: "Wind and solar drive the price. Low renewables usually means a tighter, pricier market — high renewables means a looser, cheaper one. This forecast has error; the actual numbers only show up at settlement.",
+      body: "In a real market, wind and solar drive the price: low renewables usually means a tighter, pricier market, high renewables a looser, cheaper one. These signals are still simulated, so lean on yesterday's real prices instead.",
     },
     {
       ref: orderTicketRef,
@@ -116,7 +116,14 @@ function TradeScreen() {
             <LogoMark />
             <span className="font-display text-base font-semibold">SpotTrader</span>
             <span className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
-              PT · {session.nickname}
+              {session.market} · {session.nickname}
+            </span>
+            <span
+              className={`hidden shrink-0 border px-1.5 py-0.5 text-[9px] uppercase tracking-widest sm:inline ${
+                session.dataSource === "omie" ? "border-teal text-teal" : "border-border-strong text-muted-foreground"
+              }`}
+            >
+              {session.dataSource === "omie" ? "Real OMIE prices" : "Simulated prices"}
             </span>
             <button
               type="button"
@@ -142,6 +149,9 @@ function TradeScreen() {
               accent={totalPnl >= 0 ? "pos" : "neg"}
             />
             <Stat label="Day" value={`${session.currentDay} / ${session.sessionLength}`} />
+            {session.realDates && (
+              <Stat label="Delivery date" value={session.realDates[session.currentDay]} />
+            )}
             <div className="hidden md:block">
               <GridHz />
             </div>
@@ -191,6 +201,9 @@ function TradeScreen() {
           <div ref={signalsRef} className="panel p-4">
             <h3 className="font-display text-sm uppercase tracking-widest text-muted-foreground">
               Forecast · day {session.currentDay}
+              <span className="ml-2 border border-border-strong px-1.5 py-0.5 text-[9px] tracking-widest">
+                simulated
+              </span>
             </h3>
             <div className="mt-3 grid grid-cols-2 gap-px bg-border">
               <Signal label="Wind" value={`${today?.forecast.wind ?? 0}%`} accent="teal" />
@@ -202,7 +215,7 @@ function TradeScreen() {
               />
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Forecasts carry error until settlement — the gap is why balancing markets exist.
+              Placeholder signals: wind, solar and temperature are still simulated and do not explain the real prices. Real generation data is on the roadmap. Yesterday\u2019s real price (the reference) is the best clue you have.
             </p>
           </div>
 

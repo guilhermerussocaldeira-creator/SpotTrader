@@ -40,11 +40,20 @@ export interface Session {
   days: DayRecord[];
   positions: Position[];
   lastSettledDay?: number;
+  dataSource: "omie" | "synthetic";
+  realDates?: string[]; // delivery date per day number (index 0 = reference day)
+  realPrices?: number[][]; // real hourly prices per day number (index 0 = reference day)
 }
 
 interface Store {
   session: Session | null;
-  startSession: (opts: { nickname: string; market: Market; startingCapital: number; sessionLength: number }) => void;
+  startSession: (opts: {
+    nickname: string;
+    market: Market;
+    startingCapital: number;
+    sessionLength: number;
+    real?: { dates: string[]; prices: number[][] };
+  }) => void;
   clearSession: () => void;
   submitOrder: (order: Omit<Position, "id" | "status" | "referencePrice" | "dayNumber"> & { referencePrice: number }) => void;
   cancelOrder: (id: string) => void;
@@ -71,11 +80,13 @@ function buildInitialDay(sessionId: string, dayNumber: number, priorSettled: num
 
 export const useSession = create<Store>((set, get) => ({
   session: null,
-  startSession: ({ nickname, market, startingCapital, sessionLength }) => {
+  startSession: ({ nickname, market, startingCapital, sessionLength, real }) => {
     const id = newId();
     // Synthetic prior day (day 0) provides reference for day 1
     const priorGen = generateDay(id, 0);
-    const firstDay = buildInitialDay(id, 1, priorGen.settledPrices);
+    // With real OMIE data, day 0 is the real day before the first trading day
+    const priorPrices = real ? real.prices[0] : priorGen.settledPrices;
+    const firstDay = buildInitialDay(id, 1, priorPrices);
     // We also need day 0 as a "history" chart entry
     const day0: DayRecord = {
       dayNumber: 0,
@@ -86,8 +97,8 @@ export const useSession = create<Store>((set, get) => ({
         isWeekend: priorGen.isWeekend,
       },
       actual: { wind: priorGen.actualWindPct, solar: priorGen.actualSolarPct },
-      settledPrices: priorGen.settledPrices,
-      referencePrices: priorGen.settledPrices, // self, not used
+      settledPrices: priorPrices,
+      referencePrices: priorPrices, // self, not used
       dayPnl: 0,
       balanceAtClose: startingCapital,
     };
@@ -103,6 +114,9 @@ export const useSession = create<Store>((set, get) => ({
         status: "trading",
         days: [day0, firstDay],
         positions: [],
+        dataSource: real ? "omie" : "synthetic",
+        realDates: real?.dates,
+        realPrices: real?.prices,
       },
     });
   },
@@ -140,7 +154,8 @@ export const useSession = create<Store>((set, get) => ({
     if (!today) return;
 
     const gen = generateDay(s.id, s.currentDay);
-    const settled = gen.settledPrices;
+    // Real OMIE prices when available; wind/solar "actuals" stay simulated for now
+    const settled = s.realPrices?.[s.currentDay] ?? gen.settledPrices;
 
     const updatedPositions = s.positions.map((p) => {
       if (p.dayNumber !== s.currentDay || p.status !== "open") return p;
