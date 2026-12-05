@@ -215,7 +215,7 @@ function TradeScreen() {
               />
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Placeholder signals: wind, solar and temperature are still simulated and do not explain the real prices. Real generation data is on the roadmap. Yesterday\u2019s real price (the reference) is the best clue you have.
+              Placeholder signals: wind, solar and temperature are still simulated and do not explain the real prices. Real generation data is on the roadmap. Yesterday’s real price (the reference) is the best clue you have.
             </p>
           </div>
 
