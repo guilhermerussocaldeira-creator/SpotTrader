@@ -48,6 +48,10 @@ node scripts/fetch-omie.mjs --days 7
 ENTSOE_TOKEN=... node scripts/fetch-entsoe.mjs --days 7
 ```
 
+## Tests
+
+`bun test` runs 25 checks: OMIE and ENTSO-E parsers (incl. 23/25-hour days), fill rules for limit and market orders, P&L sign, stop-out and margin, the session review, and a guard on the committed market data. They also run on every push (GitHub Actions).
+
 ## Limitations
 
 - Prices are hourly averages of the 15-minute market, not the quarter-hours themselves.
