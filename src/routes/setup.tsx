@@ -42,7 +42,7 @@ function Setup() {
   const onStart = async () => {
     if (!canStart) return;
     setLoading(true);
-    let real: { dates: string[]; prices: number[][] } | undefined;
+    let real: { dates: string[]; prices: number[][]; priorPrices: number[] } | undefined;
     if (market === "PT" || market === "ES") {
       try {
         real = await loadRealWindow(market, length);

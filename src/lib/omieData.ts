@@ -23,6 +23,7 @@ interface OmieDayFile {
 export interface RealWindow {
   dates: string[]; // index 0 = reference day (day 0), index n = trading day n
   prices: number[][]; // 24 hourly prices per date
+  priorPrices: number[]; // the day before the reference day, for the 48h chart
 }
 
 // GitHub raw serves the freshest data (the repo is public); the copy bundled with the build is the fallback.
@@ -55,7 +56,7 @@ const toMs = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
 
 /** Picks a random run of `count` consecutive full 24h days and loads their prices. */
 export async function loadRealWindow(market: RealMarket, tradingDays: number): Promise<RealWindow> {
-  const count = tradingDays + 1; // + one reference day
+  const count = tradingDays + 2; // + one reference day + one prior day (chart history)
   const index = await getJson<OmieIndex>("index.json");
 
   const usable = index.days.filter((d) => d.hours === 24 && (market === "PT" || d.hasEs));
@@ -77,5 +78,5 @@ export async function loadRealWindow(market: RealMarket, tradingDays: number): P
     }
     return arr as number[];
   });
-  return { dates, prices };
+  return { dates: dates.slice(1), prices: prices.slice(1), priorPrices: prices[0] };
 }

@@ -181,6 +181,11 @@ function Settlement() {
                         : "text-pnl-neg"
                     }`}
                   >
+                    {p.stoppedOut && (
+                      <span className="mr-2 border border-pnl-neg/60 px-1.5 py-0.5 text-[9px] uppercase tracking-widest text-pnl-neg">
+                        stop-out
+                      </span>
+                    )}
                     {p.status === "filled"
                       ? `${(p.pnl ?? 0) >= 0 ? "+" : ""}€${(p.pnl ?? 0).toFixed(2)}`
                       : "—"}

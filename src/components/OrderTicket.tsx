@@ -1,14 +1,25 @@
 import { useMemo, useState } from "react";
 import { useSession, type Side } from "@/store/session";
 import { FillMeter } from "@/components/FillMeter";
+import { MARGIN_PER_MWH, MAX_ORDER_MWH, availableMwh, openVolume } from "@/lib/risk";
 
 export function OrderTicket({ referencePrices }: { referencePrices: number[] }) {
   const submit = useSession((s) => s.submitOrder);
   const days = useSession((s) => s.session?.days ?? []);
+  const balance = useSession((s) => s.session?.balance ?? 0);
+  const positions = useSession((s) => s.session?.positions ?? []);
+  const currentDay = useSession((s) => s.session?.currentDay ?? 1);
   const [hour, setHour] = useState(19);
-  const [volume, setVolume] = useState(20);
+  const [wantedVolume, setVolume] = useState(20);
   const [side, setSide] = useState<Side>("buy");
-  const [agg, setAgg] = useState(0); // -30..+30
+  const [agg, setAgg] = useState(0); // -60..+60
+
+  // Margin: each open MWh reserves MARGIN_PER_MWH euros, which caps the loss a bad day can cause
+  const openMwh = openVolume(positions, currentDay);
+  const freeMwh = availableMwh(balance, openMwh);
+  const maxVolume = Math.min(MAX_ORDER_MWH, freeMwh);
+  const canOrder = maxVolume >= 1;
+  const volume = Math.max(1, Math.min(wantedVolume, Math.max(1, maxVolume)));
 
   const ref = referencePrices[hour] ?? 0;
   const limitPrice = useMemo(() => {
@@ -35,6 +46,7 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
       : "Neutral sell: fills only if tomorrow clears at or above yesterday.";
 
   const onSubmit = () => {
+    if (!canOrder) return;
     submit({
       hour,
       volumeMwh: volume,
@@ -89,12 +101,17 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
         <input
           type="range"
           min={1}
-          max={100}
+          max={Math.max(1, maxVolume)}
           step={1}
           value={volume}
+          disabled={!canOrder}
           onChange={(e) => setVolume(Number(e.target.value))}
           className="accent-amber w-full"
         />
+        <p className="mt-1 text-[10px] text-muted-foreground">
+          Margin: €{MARGIN_PER_MWH} per MWh reserved · €{(openMwh * MARGIN_PER_MWH).toLocaleString("en-US")} in use · room for{" "}
+          {freeMwh} more MWh. A bad fill can lose at most the margin (stop-out).
+        </p>
       </Field>
 
       <div className="mt-4">
@@ -109,8 +126,8 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
         </div>
         <input
           type="range"
-          min={-30}
-          max={30}
+          min={-60}
+          max={60}
           step={1}
           value={agg}
           onChange={(e) => setAgg(Number(e.target.value))}
@@ -142,9 +159,10 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
       <button
         type="button"
         onClick={onSubmit}
-        className="mt-4 w-full border border-amber bg-amber/10 py-2 font-display text-sm uppercase tracking-widest text-amber transition-colors hover:bg-amber hover:text-amber-foreground"
+        disabled={!canOrder}
+        className="mt-4 w-full border border-amber bg-amber/10 py-2 font-display text-sm uppercase tracking-widest text-amber transition-colors hover:bg-amber hover:text-amber-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-amber/10 disabled:hover:text-amber"
       >
-        Submit bid
+        {canOrder ? "Submit bid" : "Margin limit reached"}
       </button>
     </div>
   );

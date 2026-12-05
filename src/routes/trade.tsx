@@ -84,8 +84,18 @@ function TradeScreen() {
     (p) => p.dayNumber === session.currentDay && p.status === "open",
   ).length;
 
+  const dayBefore =
+    session.currentDay >= 2
+      ? session.days.find((d) => d.dayNumber === session.currentDay - 2)?.settledPrices
+      : session.priorDayPrices;
+
   const chartData = useMemo(() => {
     const points: { label: string; price: number | null }[] = [];
+    if (dayBefore) {
+      dayBefore.forEach((p, h) =>
+        points.push({ label: `D-2 ${String(h).padStart(2, "0")}`, price: p }),
+      );
+    }
     if (yesterday?.settledPrices) {
       yesterday.settledPrices.forEach((p, h) =>
         points.push({ label: `D-1 ${String(h).padStart(2, "0")}`, price: p }),
@@ -95,7 +105,7 @@ function TradeScreen() {
       points.push({ label: `D ${String(h).padStart(2, "0")}`, price: null });
     }
     return points;
-  }, [yesterday]);
+  }, [yesterday, dayBefore]);
 
   const onCloseGate = () => {
     closeGate();
@@ -211,7 +221,7 @@ function TradeScreen() {
               <Signal label="Temperature" value={`${today?.forecast.temp ?? 0}°C`} />
               <Signal
                 label="Calendar"
-                value={today?.forecast.isWeekend ? "weekend" : "weekday"}
+                value={`${today?.forecast.weekday ? `${today.forecast.weekday} · ` : ""}${today?.forecast.isWeekend ? "weekend" : "weekday"}`}
               />
             </div>
             <p className="mt-3 text-xs text-muted-foreground">

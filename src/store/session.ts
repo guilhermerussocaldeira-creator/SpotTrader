@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { generateDay, type DayGeneration } from "@/lib/market";
+import { MARGIN_PER_MWH, availableMwh, openVolume } from "@/lib/risk";
 
 export type Side = "buy" | "sell";
 export type Market = "PT" | "ES" | "UK";
@@ -16,11 +17,12 @@ export interface Position {
   status: "open" | "filled" | "unfilled";
   settledPrice?: number;
   pnl?: number;
+  stoppedOut?: boolean; // loss was capped at the margin reserved for this order
 }
 
 export interface DayRecord {
   dayNumber: number;
-  forecast: { wind: number; solar: number; temp: number; isWeekend: boolean };
+  forecast: { wind: number; solar: number; temp: number; isWeekend: boolean; weekday?: string };
   actual?: { wind: number; solar: number };
   settledPrices?: number[]; // revealed after gate closure
   referencePrices: number[]; // previous day settled
@@ -43,6 +45,7 @@ export interface Session {
   dataSource: "omie" | "synthetic";
   realDates?: string[]; // delivery date per day number (index 0 = reference day)
   realPrices?: number[][]; // real hourly prices per day number (index 0 = reference day)
+  priorDayPrices?: number[]; // the day before the reference day (for the 48h chart)
 }
 
 interface Store {
@@ -52,7 +55,7 @@ interface Store {
     market: Market;
     startingCapital: number;
     sessionLength: number;
-    real?: { dates: string[]; prices: number[][] };
+    real?: { dates: string[]; prices: number[][]; priorPrices: number[] };
   }) => void;
   clearSession: () => void;
   submitOrder: (order: Omit<Position, "id" | "status" | "referencePrice" | "dayNumber"> & { referencePrice: number }) => void;
@@ -64,15 +67,31 @@ function newId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-function buildInitialDay(sessionId: string, dayNumber: number, priorSettled: number[]): DayRecord {
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// With real data the calendar comes from the real delivery date, not from the simulated day counter.
+function calendarFor(date: string | undefined, fallbackWeekend: boolean) {
+  if (!date) return { isWeekend: fallbackWeekend, weekday: undefined };
+  const d = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return { isWeekend: d === 0 || d === 6, weekday: WEEKDAYS[d] };
+}
+
+function buildInitialDay(
+  sessionId: string,
+  dayNumber: number,
+  priorSettled: number[],
+  date?: string,
+): DayRecord {
   const gen = generateDay(sessionId, dayNumber);
+  const cal = calendarFor(date, gen.isWeekend);
   return {
     dayNumber,
     forecast: {
       wind: gen.forecastWindPct,
       solar: gen.forecastSolarPct,
       temp: gen.temperature,
-      isWeekend: gen.isWeekend,
+      isWeekend: cal.isWeekend,
+      weekday: cal.weekday,
     },
     referencePrices: priorSettled,
   };
@@ -86,7 +105,7 @@ export const useSession = create<Store>((set, get) => ({
     const priorGen = generateDay(id, 0);
     // With real OMIE data, day 0 is the real day before the first trading day
     const priorPrices = real ? real.prices[0] : priorGen.settledPrices;
-    const firstDay = buildInitialDay(id, 1, priorPrices);
+    const firstDay = buildInitialDay(id, 1, priorPrices, real?.dates[1]);
     // We also need day 0 as a "history" chart entry
     const day0: DayRecord = {
       dayNumber: 0,
@@ -94,7 +113,7 @@ export const useSession = create<Store>((set, get) => ({
         wind: priorGen.forecastWindPct,
         solar: priorGen.forecastSolarPct,
         temp: priorGen.temperature,
-        isWeekend: priorGen.isWeekend,
+        ...calendarFor(real?.dates[0], priorGen.isWeekend),
       },
       actual: { wind: priorGen.actualWindPct, solar: priorGen.actualSolarPct },
       settledPrices: priorPrices,
@@ -117,6 +136,7 @@ export const useSession = create<Store>((set, get) => ({
         dataSource: real ? "omie" : "synthetic",
         realDates: real?.dates,
         realPrices: real?.prices,
+        priorDayPrices: real ? real.priorPrices : generateDay(id, -1).settledPrices,
       },
     });
   },
@@ -124,6 +144,8 @@ export const useSession = create<Store>((set, get) => ({
   submitOrder: (order) => {
     const s = get().session;
     if (!s) return;
+    // Margin rule: refuse orders that would reserve more than the balance (see lib/risk.ts)
+    if (order.volumeMwh > availableMwh(s.balance, openVolume(s.positions, s.currentDay))) return;
     const pos: Position = {
       id: newId(),
       dayNumber: s.currentDay,
@@ -164,8 +186,12 @@ export const useSession = create<Store>((set, get) => ({
       if (p.side === "buy") filled = px <= p.limitPrice;
       else filled = px >= p.limitPrice;
       if (!filled) return { ...p, status: "unfilled" as const, settledPrice: px, pnl: 0 };
-      const pnl = (px - p.referencePrice) * p.volumeMwh * (p.side === "buy" ? 1 : -1);
-      return { ...p, status: "filled" as const, settledPrice: px, pnl: Math.round(pnl * 100) / 100 };
+      const rawPnl = (px - p.referencePrice) * p.volumeMwh * (p.side === "buy" ? 1 : -1);
+      // Stop-out: an order can never lose more than the margin reserved for it, so the balance cannot go negative
+      const maxLoss = -p.volumeMwh * MARGIN_PER_MWH;
+      const stoppedOut = rawPnl < maxLoss;
+      const pnl = stoppedOut ? maxLoss : rawPnl;
+      return { ...p, status: "filled" as const, settledPrice: px, pnl: Math.round(pnl * 100) / 100, stoppedOut };
     });
 
     const dayPnl = updatedPositions
@@ -197,7 +223,7 @@ export const useSession = create<Store>((set, get) => ({
       });
     } else {
       // Prepare next day
-      const nextDay = buildInitialDay(s.id, nextDayNumber, settled);
+      const nextDay = buildInitialDay(s.id, nextDayNumber, settled, s.realDates?.[nextDayNumber]);
       set({
         session: {
           ...s,
