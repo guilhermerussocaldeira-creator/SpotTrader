@@ -116,7 +116,7 @@ export function MeritOrder({
           fontFamily="var(--font-mono)"
           fill="var(--color-teal)"
         >
-          cleared €{settledPrice.toFixed(1)}
+          cleared €{settledPrice.toFixed(2)}
         </text>
       </svg>
       <p className="mt-2 text-xs text-muted-foreground">

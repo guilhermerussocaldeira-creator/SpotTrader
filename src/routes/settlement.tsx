@@ -163,11 +163,11 @@ function Settlement() {
                   </span>
                   <span className="tabular">{p.volumeMwh}</span>
                   <span className="tabular text-right text-muted-foreground">
-                    {p.referencePrice.toFixed(1)}
+                    {p.referencePrice.toFixed(2)}
                   </span>
-                  <span className="tabular text-right">{p.limitPrice.toFixed(1)}</span>
+                  <span className="tabular text-right">{p.limitPrice.toFixed(2)}</span>
                   <span className="tabular text-right">
-                    {p.settledPrice?.toFixed(1) ?? "–"}
+                    {p.settledPrice?.toFixed(2) ?? "–"}
                   </span>
                   <span className="text-center">
                     {p.status === "filled" ? (

@@ -122,7 +122,7 @@ function Summary() {
           <h3 className="mb-2 font-display text-sm uppercase tracking-widest text-muted-foreground">
             Balance curve
           </h3>
-          <PriceChart data={chart} height={280} />
+          <PriceChart data={chart} height={280} xInterval={chart.length > 10 ? 1 : 0} />
         </div>
 
         <div className="flex justify-end gap-3">

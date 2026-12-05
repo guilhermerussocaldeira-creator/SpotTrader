@@ -15,7 +15,7 @@ interface Point {
   ref?: number | null;
 }
 
-export function PriceChart({ data, height = 260 }: { data: Point[]; height?: number }) {
+export function PriceChart({ data, height = 260, xInterval = 5 }: { data: Point[]; height?: number; xInterval?: number }) {
   return (
     <div style={{ width: "100%", height }}>
       <ResponsiveContainer>
@@ -25,7 +25,7 @@ export function PriceChart({ data, height = 260 }: { data: Point[]; height?: num
             dataKey="label"
             tick={{ fill: "var(--color-muted-foreground)", fontFamily: "var(--font-mono)", fontSize: 10 }}
             stroke="var(--color-border)"
-            interval={5}
+            interval={xInterval}
           />
           <YAxis
             tick={{ fill: "var(--color-muted-foreground)", fontFamily: "var(--font-mono)", fontSize: 10 }}
