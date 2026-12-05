@@ -157,7 +157,7 @@ function Landing() {
             </h1>
             <p className="mt-6 max-w-lg text-base text-muted-foreground">
               SpotTrader is a paper-trading simulator for the day-ahead electricity auction. Read the
-              wind and solar forecast, price your bid, and see whether the market clears in your
+              signals and yesterday's real price, set your bid, and see whether the market clears in your
               favour — or leaves you unfilled. Same mechanics as real Iberian day-ahead.
             </p>
 

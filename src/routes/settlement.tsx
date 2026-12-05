@@ -88,12 +88,12 @@ function Settlement() {
           <Stat label={`Day ${dayNumber} P&L`} value={`${dayPnl >= 0 ? "+" : ""}€${dayPnl.toFixed(2)}`} big accent={dayPnl >= 0 ? "pos" : "neg"} />
           <Stat label="Balance" value={`€${session.balance.toFixed(2)}`} big />
           <Stat
-            label="Wind · forecast → actual"
+            label="Wind · simulated forecast → actual"
             value={`${day.forecast.wind}% → ${day.actual.wind}%`}
             diff={day.actual.wind - day.forecast.wind}
           />
           <Stat
-            label="Solar · forecast → actual"
+            label="Solar · simulated forecast → actual"
             value={`${day.forecast.solar}% → ${day.actual.solar}%`}
             diff={day.actual.solar - day.forecast.solar}
           />
@@ -116,7 +116,14 @@ function Settlement() {
           solarPct={day.actual.solar}
           hour={featureHour}
           settledPrice={day.settledPrices[featureHour]}
+          illustrative={session.dataSource === "omie"}
         />
+        {session.dataSource === "omie" && (
+          <p className="-mt-3 text-[11px] text-muted-foreground">
+            Illustrative: the settled price above is the real OMIE price, but the plant stack and wind/solar
+            figures are a simplified simulation, so the clearing block may not match the real price.
+          </p>
+        )}
 
         <div className="panel">
           <div className="border-b border-border px-4 py-3">

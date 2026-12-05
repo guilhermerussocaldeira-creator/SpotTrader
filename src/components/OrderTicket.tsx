@@ -6,6 +6,7 @@ import { MARGIN_PER_MWH, MAX_ORDER_MWH, availableMwh, openVolume } from "@/lib/r
 export function OrderTicket({ referencePrices }: { referencePrices: number[] }) {
   const submit = useSession((s) => s.submitOrder);
   const days = useSession((s) => s.session?.days ?? []);
+  const priorDay = useSession((s) => s.session?.priorDayPrices);
   const balance = useSession((s) => s.session?.balance ?? 0);
   const positions = useSession((s) => s.session?.positions ?? []);
   const currentDay = useSession((s) => s.session?.currentDay ?? 1);
@@ -27,10 +28,17 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
     return Math.round((ref + offset) * 10) / 10;
   }, [ref, agg, side]);
 
-  const history = useMemo(
-    () => days.flatMap((d) => d.settledPrices ?? []),
-    [days]
-  );
+  // Day-over-day moves, hour by hour, across every settled day seen so far (incl. the day before day 0)
+  const moves = useMemo(() => {
+    const series: number[][] = [];
+    if (priorDay && priorDay.length === 24) series.push(priorDay);
+    for (const d of days) if (d.settledPrices && d.settledPrices.length === 24) series.push(d.settledPrices);
+    const out: number[] = [];
+    for (let i = 1; i < series.length; i++) {
+      for (let h = 0; h < 24; h++) out.push(series[i][h] - series[i - 1][h]);
+    }
+    return out;
+  }, [days, priorDay]);
 
   const explain =
     side === "buy"
@@ -152,7 +160,7 @@ export function OrderTicket({ referencePrices }: { referencePrices: number[] }) 
         </div>
       </div>
 
-      <FillMeter history={history} side={side} limitPrice={limitPrice} />
+      <FillMeter moves={moves} side={side} threshold={limitPrice - ref} />
 
       <p className="mt-3 text-xs text-muted-foreground">{explain}</p>
 

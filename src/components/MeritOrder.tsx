@@ -5,11 +5,13 @@ export function MeritOrder({
   solarPct,
   hour,
   settledPrice,
+  illustrative = false,
 }: {
   windPct: number;
   solarPct: number;
   hour: number;
   settledPrice: number;
+  illustrative?: boolean;
 }) {
   const { blocks, demandMw } = buildMeritOrder(windPct, solarPct, hour);
   const totalCap = blocks.reduce((s, b) => s + b.capacityMw, 0);
@@ -34,6 +36,11 @@ export function MeritOrder({
       <div className="mb-2 flex items-baseline justify-between">
         <h4 className="font-display text-sm uppercase tracking-widest text-muted-foreground">
           Merit order · hour {String(hour).padStart(2, "0")}:00
+          {illustrative && (
+            <span className="ml-2 border border-border px-1.5 py-0.5 text-[9px] normal-case tracking-normal">
+              illustrative
+            </span>
+          )}
         </h4>
         <span className="tabular text-xs text-muted-foreground">
           demand ~ {demandMw.toLocaleString("en-US")} MW
