@@ -1,4 +1,4 @@
-name: Atualizar preços OMIE
+name: Atualizar dados de mercado (OMIE e ENTSO-E)
 
 on:
   schedule:
@@ -28,11 +28,17 @@ jobs:
           node-version: 20
       - name: Descarregar e converter ficheiros OMIE
         run: node scripts/fetch-omie.mjs --days "${{ github.event.inputs.days || '3' }}"
+      - name: Descarregar vento, solar e procura (ENTSO-E)
+        # Se o token ainda não existir, o script salta o passo. Se a ENTSO-E falhar, não bloqueia os preços OMIE.
+        continue-on-error: true
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: node scripts/fetch-entsoe.mjs --days "${{ github.event.inputs.days || '3' }}"
       - name: Commit se houver dados novos
         run: |
           git config user.name "omie-data-bot"
           git config user.email "omie-data-bot@users.noreply.github.com"
-          git add public/data/omie data/raw
+          git add public/data/omie public/data/entsoe data/raw
           if git diff --cached --quiet; then
             echo "Sem alterações."
           else
