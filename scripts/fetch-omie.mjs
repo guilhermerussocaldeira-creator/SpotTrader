@@ -21,7 +21,7 @@ async function fetchProduct(product, date) {
   let last = "";
   for (const url of candidateUrls(product, ds)) {
     try {
-      const res = await fetch(url, { headers: { "User-Agent": "spottrader-data-pipeline" }, redirect: "follow" });
+      const res = await fetch(url, { headers: { "User-Agent": "spottrader-data-pipeline" }, redirect: "follow", signal: AbortSignal.timeout(20000) });
       if (!res.ok) { last = `${res.status} ${url}`; continue; }
       const text = await res.text();
       if (!/^\s*MARGINALPDBC/i.test(text)) { last = `conteúdo inesperado (${text.slice(0, 40).replace(/\s+/g, " ")}) ${url}`; continue; }
