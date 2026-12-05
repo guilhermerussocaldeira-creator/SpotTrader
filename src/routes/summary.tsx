@@ -45,7 +45,7 @@ function Summary() {
     null,
   );
   const worst = session.positions.reduce<null | (typeof session.positions)[number]>(
-    (m, p) => (p.status === "filled" && (m == null || (p.pnl ?? 0) < (m.pnl ?? 0)) ? p : m),
+    (m, p) => (p.status === "filled" && (p.pnl ?? 0) < 0 && (m == null || (p.pnl ?? 0) < (m.pnl ?? 0)) ? p : m),
     null,
   );
 
@@ -116,7 +116,7 @@ function Summary() {
           <Stat
             label="Worst trade"
             value={worst ? eur(worst.pnl ?? 0, { sign: true }) : "—"}
-            sub={worst ? `D${worst.dayNumber} · ${String(worst.hour).padStart(2, "0")}:00 · ${worst.side}` : ""}
+            sub={worst ? `D${worst.dayNumber} · ${String(worst.hour).padStart(2, "0")}:00 · ${worst.side}` : "no losing trade"}
             accent="neg"
           />
         </div>
@@ -167,7 +167,7 @@ function Summary() {
                       <span className={r.p.side === "buy" ? "text-amber" : "text-teal"}>{r.p.side}</span> {r.p.volumeMwh} MWh
                     </td>
                     <td className="px-2 py-2 text-right text-muted-foreground">{r.p.referencePrice.toFixed(2)}</td>
-                    <td className="px-2 py-2 text-right text-muted-foreground">{r.p.limitPrice.toFixed(2)}</td>
+                    <td className="px-2 py-2 text-right text-muted-foreground">{r.p.orderType === "market" ? "market" : r.p.limitPrice.toFixed(2)}</td>
                     <td className="px-2 py-2 text-right">{(r.p.settledPrice ?? 0).toFixed(2)}</td>
                     <td className="px-2 py-2">
                       <OutcomeTag o={r.outcome} stopped={r.p.stoppedOut} />

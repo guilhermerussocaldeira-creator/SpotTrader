@@ -19,7 +19,7 @@ Each session replays a random stretch of consecutive real days.
 
 ## Game rules
 
-- **Auction:** uniform price per hour. A buy fills if the settled price is at or below your limit, a sell if it is at or above.
+- **Auction:** uniform price per hour. A **limit** order fills if the settled price is at or below your limit (buy) or at or above it (sell). A **market** order always fills at the settled price, so it carries the full price risk; limit orders trade fill probability against edge.
 - **Reference and P&L:** your limit is built from yesterday's price for the same hour (the reference) plus an offset. A buy earns (reference − settled) × volume, a sell earns (settled − reference) × volume: buying below yesterday's price or selling above it is a gain. The reference is a simple stand-in for a forward price.
 - **Risk:** €150 of margin is reserved per open MWh, so the open volume cannot exceed balance / 150, with at most 100 MWh per order. A losing order can lose at most its margin (stop-out), so the balance cannot go negative.
 - **Fill meter:** shows how often a limit like yours would have cleared, counting real day-over-day moves of the same hour seen so far.

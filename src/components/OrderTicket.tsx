@@ -15,6 +15,8 @@ export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrice
   const [wantedVolume, setVolume] = useState(20);
   const [side, setSide] = useState<Side>("buy");
   const [agg, setAgg] = useState(0); // -60..+60
+  const [orderType, setOrderType] = useState<"limit" | "market">("market");
+  const isMarket = orderType === "market";
 
   // Margin: each open MWh reserves MARGIN_PER_MWH euros, which caps the loss a bad day can cause
   const openMwh = openVolume(positions, currentDay);
@@ -42,8 +44,11 @@ export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrice
     return out;
   }, [days, priorDay]);
 
-  const explain =
-    side === "buy"
+  const explain = isMarket
+    ? side === "buy"
+      ? "Market buy: always fills at tomorrow's settled price. You gain if it clears below yesterday's, and lose if it clears above (loss capped by the margin)."
+      : "Market sell: always fills at tomorrow's settled price. You gain if it clears above yesterday's, and lose if it clears below (loss capped by the margin)."
+    : side === "buy"
       ? agg > 5
         ? "Aggressive buy: high fill chance, but you pay near or above yesterday's price."
         : agg < -5
@@ -61,9 +66,10 @@ export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrice
       hour,
       volumeMwh: volume,
       side,
-      limitPrice,
+      orderType,
+      limitPrice: isMarket ? ref : limitPrice,
       referencePrice: ref,
-      aggressiveness: agg,
+      aggressiveness: isMarket ? 0 : agg,
     });
   };
 
@@ -92,6 +98,24 @@ export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrice
           >
             Sell
           </button>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between">
+        <span className="text-[10px] uppercase tracking-widest text-muted-foreground">Order type</span>
+        <div className="flex border border-border-strong">
+          {(["market", "limit"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setOrderType(t)}
+              className={`px-3 py-1 text-xs uppercase tracking-widest ${
+                orderType === t ? "bg-surface-2 text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -124,6 +148,7 @@ export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrice
         </p>
       </Field>
 
+      {!isMarket && (
       <div className="mt-4">
         <div className="mb-1 flex items-baseline justify-between">
           <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -144,6 +169,7 @@ export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrice
           className="accent-amber w-full"
         />
       </div>
+      )}
 
       <div className="mt-4 grid grid-cols-2 gap-px bg-border">
         <div className="bg-surface-2 p-3">
@@ -158,17 +184,19 @@ export function OrderTicket({ referencePrices, weekAgoPrices }: { referencePrice
           )}
         </div>
         <div className="bg-surface-2 p-3">
-          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Limit price</div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            {isMarket ? "Fill price" : "Limit price"}
+          </div>
           <div className={`tabular mt-1 text-lg ${side === "buy" ? "text-amber" : "text-teal"}`}>
-            {eur(limitPrice)}
+            {isMarket ? "Market" : eur(limitPrice)}
           </div>
           <div className="text-[10px] text-muted-foreground">
-            {side === "buy" ? "fill if settled ≤ limit" : "fill if settled ≥ limit"}
+            {isMarket ? "always fills at the settled price" : side === "buy" ? "fill if settled ≤ limit" : "fill if settled ≥ limit"}
           </div>
         </div>
       </div>
 
-      <FillMeter moves={moves} side={side} threshold={limitPrice - ref} />
+      {!isMarket && <FillMeter moves={moves} side={side} threshold={limitPrice - ref} />}
 
       <p className="mt-3 text-xs text-muted-foreground">{explain}</p>
 

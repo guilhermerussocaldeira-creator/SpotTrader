@@ -41,7 +41,7 @@ export function PositionsList({ dayNumber }: { dayNumber: number }) {
           <span className="tabular text-right text-muted-foreground">
             {p.referencePrice.toFixed(2)}
           </span>
-          <span className="tabular text-right">{p.limitPrice.toFixed(2)}</span>
+          <span className="tabular text-right">{p.orderType === "market" ? "market" : p.limitPrice.toFixed(2)}</span>
           <button
             type="button"
             aria-label="Cancel order"

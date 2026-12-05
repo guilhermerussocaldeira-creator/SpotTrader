@@ -12,7 +12,8 @@ export interface Position {
   hour: number;
   volumeMwh: number;
   side: Side;
-  limitPrice: number;
+  orderType?: "limit" | "market"; // market = always fills at the settled price (undefined = limit, for older sessions)
+  limitPrice: number; // for market orders this just mirrors the reference
   referencePrice: number;
   aggressiveness: number; // -30..+30 (persist for review)
   status: "open" | "filled" | "unfilled";
@@ -158,6 +159,7 @@ export const useSession = create<Store>((set, get) => ({
       hour: order.hour,
       volumeMwh: order.volumeMwh,
       side: order.side,
+      orderType: order.orderType ?? "limit",
       limitPrice: order.limitPrice,
       referencePrice: order.referencePrice,
       aggressiveness: order.aggressiveness,
@@ -189,7 +191,8 @@ export const useSession = create<Store>((set, get) => ({
       if (p.dayNumber !== s.currentDay || p.status !== "open") return p;
       const px = settled[p.hour];
       let filled = false;
-      if (p.side === "buy") filled = px <= p.limitPrice;
+      if (p.orderType === "market") filled = true;
+      else if (p.side === "buy") filled = px <= p.limitPrice;
       else filled = px >= p.limitPrice;
       if (!filled) return { ...p, status: "unfilled" as const, settledPrice: px, pnl: 0 };
       // A buy is good when it clears BELOW yesterday's price, a sell when it clears ABOVE it

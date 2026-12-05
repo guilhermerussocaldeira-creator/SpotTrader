@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "A dark-terminal paper-trading sim for the day-ahead power market. Fill-or-no-fill limit orders, real OMIE day-ahead prices, merit-order settlement.",
+          "A dark-terminal paper-trading sim for the day-ahead power market. Limit and market orders, real OMIE day-ahead prices, merit-order settlement.",
       },
     ],
   }),
@@ -69,7 +69,7 @@ function PreviewPanel() {
         </div>
         <div className="mt-6 text-sm text-muted-foreground">
           In the terminal you bid on real OMIE day-ahead prices: a buy fills if the settled price is at or below
-          your limit, a sell if it is at or above.
+          your limit, a sell if it is at or above. Market orders always fill, so they carry the full price risk.
         </div>
       </div>
     );

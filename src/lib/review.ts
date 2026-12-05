@@ -68,13 +68,28 @@ export function reviewSession(s: Session): Review {
     insights.push(`Limits: ${parts.join("; ")}.`);
   }
 
-  // 3. Offsets vs neutral limits
-  const actual = sum(rows.filter((r) => r.p.status === "filled").map((r) => r.p.pnl ?? 0));
-  const neutral = sum(rows.map((r) => r.neutral));
-  const filledAggressive = rows.filter((r) => r.p.status === "filled" && r.p.aggressiveness !== 0);
-  if (filledAggressive.length) {
+  // 3a. Market vs limit orders
+  const market = rows.filter((r) => r.p.orderType === "market");
+  const limits = rows.filter((r) => r.p.orderType !== "market");
+  if (market.length && limits.length) {
+    const mPnl = sum(market.map((r) => r.p.pnl ?? 0));
+    const lPnl = sum(limits.map((r) => r.p.pnl ?? 0));
     insights.push(
-      `Offsets: with a limit equal to the reference on every order you would have made ${eur(neutral)}; you made ${eur(actual, { sign: true })}. The difference is what your offsets cost (aggressive) or earned (conservative) in fills.`,
+      `Order types: ${market.length} market order${market.length > 1 ? "s" : ""} made ${eur(mPnl, { sign: true })} (always filled); ${limits.length} limit order${limits.length > 1 ? "s" : ""} made ${eur(lPnl, { sign: true })} (${limits.filter((r) => r.p.status === "filled").length} filled).`,
+    );
+  } else if (market.length) {
+    const wins = market.filter((r) => (r.p.pnl ?? 0) > 0).length;
+    insights.push(`Market orders: all ${market.length} filled, ${wins} made money. With no limit to protect you, the result depends only on calling the direction.`);
+  }
+
+  // 3b. Offsets vs neutral limits (limit orders only)
+  const limitRows = limits;
+  const actual = sum(limitRows.filter((r) => r.p.status === "filled").map((r) => r.p.pnl ?? 0));
+  const neutral = sum(limitRows.map((r) => r.neutral));
+  const filledAggressive = limitRows.filter((r) => r.p.status === "filled" && r.p.aggressiveness !== 0);
+  if (filledAggressive.length && Math.abs(neutral - actual) > 0.005) {
+    insights.push(
+      `Offsets: with a limit equal to the reference on every limit order you would have made ${eur(neutral)}; you made ${eur(actual, { sign: true })}. The difference is what your offsets cost (aggressive) or earned (conservative) in fills.`,
     );
   }
 
