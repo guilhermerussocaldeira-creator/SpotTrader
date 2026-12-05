@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { generateDay, type DayGeneration } from "@/lib/market";
 import { MARGIN_PER_MWH, availableMwh, openVolume } from "@/lib/risk";
+import type { DaySignals } from "@/lib/omieData";
 
 export type Side = "buy" | "sell";
 export type Market = "PT" | "ES" | "UK";
@@ -46,6 +47,7 @@ export interface Session {
   realDates?: string[]; // delivery date per day number (index 0 = reference day)
   realPrices?: number[][]; // real hourly prices per day number (index 0 = reference day)
   priorDayPrices?: number[]; // the day before the reference day (for the 48h chart)
+  realSignals?: DaySignals[]; // real ENTSO-E wind/solar per day number (index 0 = reference day); absent = simulated
 }
 
 interface Store {
@@ -55,7 +57,7 @@ interface Store {
     market: Market;
     startingCapital: number;
     sessionLength: number;
-    real?: { dates: string[]; prices: number[][]; priorPrices: number[] };
+    real?: { dates: string[]; prices: number[][]; priorPrices: number[]; signals?: DaySignals[] };
   }) => void;
   clearSession: () => void;
   submitOrder: (order: Omit<Position, "id" | "status" | "referencePrice" | "dayNumber"> & { referencePrice: number }) => void;
@@ -81,14 +83,15 @@ function buildInitialDay(
   dayNumber: number,
   priorSettled: number[],
   date?: string,
+  signals?: DaySignals,
 ): DayRecord {
   const gen = generateDay(sessionId, dayNumber);
   const cal = calendarFor(date, gen.isWeekend);
   return {
     dayNumber,
     forecast: {
-      wind: gen.forecastWindPct,
-      solar: gen.forecastSolarPct,
+      wind: signals?.forecast.wind ?? gen.forecastWindPct,
+      solar: signals?.forecast.solar ?? gen.forecastSolarPct,
       temp: gen.temperature,
       isWeekend: cal.isWeekend,
       weekday: cal.weekday,
@@ -105,17 +108,17 @@ export const useSession = create<Store>((set, get) => ({
     const priorGen = generateDay(id, 0);
     // With real OMIE data, day 0 is the real day before the first trading day
     const priorPrices = real ? real.prices[0] : priorGen.settledPrices;
-    const firstDay = buildInitialDay(id, 1, priorPrices, real?.dates[1]);
+    const firstDay = buildInitialDay(id, 1, priorPrices, real?.dates[1], real?.signals?.[1]);
     // We also need day 0 as a "history" chart entry
     const day0: DayRecord = {
       dayNumber: 0,
       forecast: {
-        wind: priorGen.forecastWindPct,
-        solar: priorGen.forecastSolarPct,
+        wind: real?.signals?.[0].forecast.wind ?? priorGen.forecastWindPct,
+        solar: real?.signals?.[0].forecast.solar ?? priorGen.forecastSolarPct,
         temp: priorGen.temperature,
         ...calendarFor(real?.dates[0], priorGen.isWeekend),
       },
-      actual: { wind: priorGen.actualWindPct, solar: priorGen.actualSolarPct },
+      actual: real?.signals?.[0]?.actual ?? { wind: priorGen.actualWindPct, solar: priorGen.actualSolarPct },
       settledPrices: priorPrices,
       referencePrices: priorPrices, // self, not used
       dayPnl: 0,
@@ -136,6 +139,7 @@ export const useSession = create<Store>((set, get) => ({
         dataSource: real ? "omie" : "synthetic",
         realDates: real?.dates,
         realPrices: real?.prices,
+        realSignals: real?.signals,
         priorDayPrices: real ? real.priorPrices : generateDay(id, -1).settledPrices,
       },
     });
@@ -176,7 +180,7 @@ export const useSession = create<Store>((set, get) => ({
     if (!today) return;
 
     const gen = generateDay(s.id, s.currentDay);
-    // Real OMIE prices when available; wind/solar "actuals" stay simulated for now
+    // Real OMIE prices when available; wind/solar come from real ENTSO-E data when the window has it, else simulated
     const settled = s.realPrices?.[s.currentDay] ?? gen.settledPrices;
 
     const updatedPositions = s.positions.map((p) => {
@@ -201,7 +205,7 @@ export const useSession = create<Store>((set, get) => ({
 
     const settledDay: DayRecord = {
       ...today,
-      actual: { wind: gen.actualWindPct, solar: gen.actualSolarPct },
+      actual: s.realSignals?.[s.currentDay]?.actual ?? { wind: gen.actualWindPct, solar: gen.actualSolarPct },
       settledPrices: settled,
       dayPnl: Math.round(dayPnl * 100) / 100,
       balanceAtClose: newBalance,
@@ -223,7 +227,7 @@ export const useSession = create<Store>((set, get) => ({
       });
     } else {
       // Prepare next day
-      const nextDay = buildInitialDay(s.id, nextDayNumber, settled, s.realDates?.[nextDayNumber]);
+      const nextDay = buildInitialDay(s.id, nextDayNumber, settled, s.realDates?.[nextDayNumber], s.realSignals?.[nextDayNumber]);
       set({
         session: {
           ...s,

@@ -87,10 +87,20 @@ for (const zone of zones) {
 // índice com o que existe em disco
 const files = (await readdir(OUT)).filter((f) => /^[A-Z]{2}-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
 const days = [];
+const peaks = {}; // por zona: maior média diária de vento e solar (MW) vista nos dados; o jogo mostra % desse valor
+const mean = (a) => (a.every((v) => v != null) && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 for (const f of files) {
   const j = JSON.parse(await readFile(path.join(OUT, f), "utf8"));
   days.push({ zone: j.zone, date: j.date, hours: j.hours, hasForecast: j.hasForecast, hasActual: j.hasActual });
+  if (j.hours !== 24) continue;
+  const pk = (peaks[j.zone] ??= { wind: 0, solar: 0 });
+  for (const k of ["wind", "solar"]) {
+    for (const src of [`${k}Fc`, `${k}Act`]) {
+      const m = mean(j.hourly.map((x) => x[src]));
+      if (m != null && m > pk[k]) pk[k] = Math.round(m * 10) / 10;
+    }
+  }
 }
-await writeFile(path.join(OUT, "index.json"), JSON.stringify({ updatedAt: new Date().toISOString(), days }, null, 1) + "\n");
+await writeFile(path.join(OUT, "index.json"), JSON.stringify({ updatedAt: new Date().toISOString(), peaks, days }, null, 1) + "\n");
 console.log(`Resumo: ${ok} completos, ${partial} parciais, ${failed} falhados, ${days.length} ficheiros no índice.`);
 process.exit(failed > 0 && ok + partial === 0 ? 1 : 0);

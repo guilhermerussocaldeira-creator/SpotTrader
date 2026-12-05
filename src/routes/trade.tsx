@@ -60,7 +60,7 @@ function TradeScreen() {
     {
       ref: signalsRef,
       title: "Read tomorrow's forecast",
-      body: "In a real market, wind and solar drive the price: low renewables usually means a tighter, pricier market, high renewables a looser, cheaper one. These signals are still simulated, so lean on yesterday's real prices instead.",
+      body: "In a real market, wind and solar drive the price: low renewables usually means a tighter, pricier market, high renewables a looser, cheaper one. When wind and solar say ENTSO-E they are real forecasts. Otherwise they are simulated, so lean on yesterday's real prices.",
     },
     {
       ref: orderTicketRef,
@@ -212,7 +212,7 @@ function TradeScreen() {
             <h3 className="font-display text-sm uppercase tracking-widest text-muted-foreground">
               Forecast · day {session.currentDay}
               <span className="ml-2 border border-border-strong px-1.5 py-0.5 text-[9px] tracking-widest">
-                simulated
+                {session.realSignals ? "wind & solar: ENTSO-E · temp: simulated" : "simulated"}
               </span>
             </h3>
             <div className="mt-3 grid grid-cols-2 gap-px bg-border">
@@ -225,7 +225,9 @@ function TradeScreen() {
               />
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Placeholder signals: wind, solar and temperature are still simulated and do not explain the real prices. Real generation data is on the roadmap. Yesterday’s real price (the reference) is the best clue you have.
+              {session.realSignals
+                ? "Wind and solar are the real day-ahead forecasts from ENTSO-E, shown as % of the strongest day in the data. Temperature is still simulated. Yesterday’s real price (the reference) is your anchor."
+                : "Placeholder signals: wind, solar and temperature are simulated and do not explain the real prices. Yesterday’s real price (the reference) is the best clue you have."}
             </p>
           </div>
 

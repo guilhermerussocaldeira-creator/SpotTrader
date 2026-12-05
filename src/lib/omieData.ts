@@ -20,10 +20,17 @@ interface OmieDayFile {
   hourly: { h: number; pt: number | null; es: number | null }[];
 }
 
+/** Daily wind/solar as % of the strongest day seen in the ENTSO-E data (forecast made the day before, and actual). */
+export interface DaySignals {
+  forecast: { wind: number; solar: number };
+  actual: { wind: number; solar: number };
+}
+
 export interface RealWindow {
   dates: string[]; // index 0 = reference day (day 0), index n = trading day n
   prices: number[][]; // 24 hourly prices per date
   priorPrices: number[]; // the day before the reference day, for the 48h chart
+  signals?: DaySignals[]; // real ENTSO-E wind/solar per date, only when every day of the window has them
 }
 
 // GitHub raw serves the freshest data (the repo is public); the copy bundled with the build is the fallback.
@@ -32,23 +39,75 @@ const SOURCES = [
   "/data/omie",
 ];
 
+const ENTSOE_SOURCES = [
+  "https://raw.githubusercontent.com/guilhermerussocaldeira-creator/SpotTrader/main/public/data/entsoe",
+  "/data/entsoe",
+];
+
 const cache = new Map<string, unknown>();
 
-async function getJson<T>(file: string): Promise<T> {
-  if (cache.has(file)) return cache.get(file) as T;
+async function getJson<T>(file: string, sources: string[] = SOURCES): Promise<T> {
+  const key = `${sources[0]}|${file}`;
+  if (cache.has(key)) return cache.get(key) as T;
   let lastErr: unknown;
-  for (const base of SOURCES) {
+  for (const base of sources) {
     try {
       const res = await fetch(`${base}/${file}`, { signal: AbortSignal.timeout(8000) });
       if (!res.ok) throw new Error(`${res.status} ${base}/${file}`);
       const json = (await res.json()) as T;
-      cache.set(file, json);
+      cache.set(key, json);
       return json;
     } catch (e) {
       lastErr = e;
     }
   }
   throw lastErr instanceof Error ? lastErr : new Error("OMIE data unavailable");
+}
+
+interface EntsoeIndex {
+  peaks?: Record<string, { wind: number; solar: number }>;
+  days: { zone: string; date: string; hours: number; hasForecast: boolean; hasActual: boolean }[];
+}
+interface EntsoeDayFile {
+  hours: number;
+  hourly: {
+    windFc: number | null; solarFc: number | null; windAct: number | null; solarAct: number | null;
+  }[];
+}
+
+const dailyMean = (rows: EntsoeDayFile["hourly"], key: "windFc" | "solarFc" | "windAct" | "solarAct") => {
+  const vals = rows.map((r) => r[key]);
+  if (vals.length !== 24 || vals.some((v) => v == null || !Number.isFinite(v))) return null;
+  return (vals as number[]).reduce((a, b) => a + b, 0) / 24;
+};
+
+/**
+ * Real wind/solar (ENTSO-E) for each date, as % of the strongest day in the data.
+ * All-or-nothing: if any day is missing or incomplete, returns undefined and the game keeps its simulated signals.
+ */
+async function loadSignals(market: RealMarket, dates: string[]): Promise<DaySignals[] | undefined> {
+  try {
+    const idx = await getJson<EntsoeIndex>("index.json", ENTSOE_SOURCES);
+    const peak = idx.peaks?.[market];
+    if (!peak || !(peak.wind > 0) || !(peak.solar > 0)) return undefined;
+    const have = new Set(idx.days.filter((d) => d.zone === market && d.hours === 24 && d.hasForecast && d.hasActual).map((d) => d.date));
+    if (!dates.every((d) => have.has(d))) return undefined;
+    const files = await Promise.all(dates.map((d) => getJson<EntsoeDayFile>(`${market}-${d}.json`, ENTSOE_SOURCES)));
+    const out: DaySignals[] = [];
+    for (const f of files) {
+      const wf = dailyMean(f.hourly, "windFc"), sf = dailyMean(f.hourly, "solarFc");
+      const wa = dailyMean(f.hourly, "windAct"), sa = dailyMean(f.hourly, "solarAct");
+      if (wf == null || sf == null || wa == null || sa == null) return undefined;
+      const pct = (v: number, p: number) => Math.max(0, Math.min(100, Math.round((v / p) * 100)));
+      out.push({
+        forecast: { wind: pct(wf, peak.wind), solar: pct(sf, peak.solar) },
+        actual: { wind: pct(wa, peak.wind), solar: pct(sa, peak.solar) },
+      });
+    }
+    return out;
+  } catch {
+    return undefined;
+  }
 }
 
 const DAY_MS = 86_400_000;
@@ -78,7 +137,8 @@ export async function loadRealWindow(market: RealMarket, tradingDays: number): P
     }
     return arr as number[];
   });
-  return { dates: dates.slice(1), prices: prices.slice(1), priorPrices: prices[0] };
+  const signals = await loadSignals(market, dates);
+  return { dates: dates.slice(1), prices: prices.slice(1), priorPrices: prices[0], signals: signals?.slice(1) };
 }
 
 export interface LatestExample {

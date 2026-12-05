@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { loadRealWindow } from "@/lib/omieData";
+import { loadRealWindow, type RealWindow } from "@/lib/omieData";
 import { useSession, type Market } from "@/store/session";
 import { LogoMark } from "@/components/LogoMark";
 
@@ -42,7 +42,7 @@ function Setup() {
   const onStart = async () => {
     if (!canStart) return;
     setLoading(true);
-    let real: { dates: string[]; prices: number[][]; priorPrices: number[] } | undefined;
+    let real: RealWindow | undefined;
     if (market === "PT" || market === "ES") {
       try {
         real = await loadRealWindow(market, length);
