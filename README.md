@@ -57,3 +57,7 @@ ENTSOE_TOKEN=... node scripts/fetch-entsoe.mjs --days 7
 - Prices are hourly averages of the 15-minute market, not the quarter-hours themselves.
 - Hours follow the OMIE clock (CET/CEST).
 - No order book, no intraday or balancing markets, and no market impact: it is a game, not a trading backtest.
+- The reference (yesterday's price) is a naive benchmark. A real desk would unwind a day-ahead position in intraday, balancing or forward markets.
+- Where ENTSO-E has gaps (for example the Spanish forecasts of 6-12 Nov 2026), a session falls back to simulated wind and solar and says so on screen.
+- The merit-order chart is illustrative: the plant stack is simplified and the cleared price shown is the real OMIE price.
+- Temperature is still simulated.

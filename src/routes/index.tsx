@@ -179,7 +179,7 @@ function Landing() {
             <div className="mt-10 grid grid-cols-3 gap-px bg-border">
               {[
                 { k: "Auction", v: "uniform-price" },
-                { k: "Signals", v: "simulated for now" },
+                { k: "Signals", v: "real wind & solar" },
                 { k: "Fill logic", v: "limit-order" },
               ].map((s) => (
                 <div key={s.k} className="bg-surface p-3">
@@ -200,7 +200,7 @@ function Landing() {
           {[
             {
               t: "1 · Read the signals",
-              d: "Every day you see wind %, solar % and temperature signals (simulated for now) plus yesterday's real prices — the references real traders anchor on before gate closure.",
+              d: "Every day you see wind % and solar % signals (real ENTSO-E data when available, otherwise labelled as simulated), temperature (simulated) plus yesterday's real prices — the references real traders anchor on before gate closure.",
             },
             {
               t: "2 · Price your bid",
@@ -219,7 +219,7 @@ function Landing() {
         </section>
 
         <footer className="mt-24 border-t border-border pt-6 text-xs text-muted-foreground">
-          Portfolio project · real OMIE day-ahead prices, updated daily · wind and solar signals simulated · no real
+          Portfolio project · real OMIE day-ahead prices, updated daily · wind and solar from ENTSO-E where available · no real
           money involved.
         </footer>
       </main>
