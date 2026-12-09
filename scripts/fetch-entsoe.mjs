@@ -26,7 +26,7 @@ async function call(params) {
   const url = `https://web-api.tp.entsoe.eu/api?${new URLSearchParams({ securityToken: token, ...params })}`;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(75000) });
       const text = await res.text();
       if (res.status === 401) throw Object.assign(new Error("401: token inválido ou ainda sem acesso à API"), { fatal: true });
       if (res.status === 429 || res.status >= 500) { await sleep(2000 * (attempt + 1)); continue; }
