@@ -42,47 +42,64 @@ async function call(params) {
 }
 
 await mkdir(OUT, { recursive: true });
-let ok = 0, partial = 0, failed = 0;
-for (const zone of zones) {
+let ok = 0, partial = 0, failed = 0, skipped = 0, stopped = 0;
+const budgetMs = Number(arg("--budget-min") ?? 15) * 60000; // para ao fim deste tempo e guarda o que já tem
+const t0 = Date.now();
+const fresh = addDays(today, -2); // os últimos dias voltam a ser descarregados (as previsões e os valores reais mudam)
+const exists = async (f) => { try { await readFile(f); return true; } catch { return false; } };
+
+async function processDay(zone, iso) {
   const eic = ZONES[zone];
-  if (!eic) { console.log(`Zona desconhecida: ${zone}`); continue; }
-  for (let iso = from; iso <= to; iso = addDays(iso, 1)) {
-    const start = marketDayStartMs(iso);
-    const end = marketDayStartMs(nextIso(iso));
-    const win = { periodStart: apiTime(start), periodEnd: apiTime(end) };
-    try {
-      const [fcGen, fcLoad, actGen, actLoad] = [
-        await call({ documentType: "A69", processType: "A01", in_Domain: eic, ...win }),
-        await call({ documentType: "A65", processType: "A01", outBiddingZone_Domain: eic, ...win }),
-        await call({ documentType: "A75", processType: "A16", in_Domain: eic, ...win }),
-        await call({ documentType: "A65", processType: "A16", outBiddingZone_Domain: eic, ...win }),
-      ];
-      await sleep(250);
-      const windFc = hourlyFromSeries(fcGen.series, start, end, { psrs: WIND_PSR });
-      const solarFc = hourlyFromSeries(fcGen.series, start, end, { psrs: SOLAR_PSR });
-      const loadFc = hourlyFromSeries(fcLoad.series, start, end, { direction: "out" });
-      const windAct = hourlyFromSeries(actGen.series, start, end, { psrs: WIND_PSR });
-      const solarAct = hourlyFromSeries(actGen.series, start, end, { psrs: SOLAR_PSR });
-      const loadAct = hourlyFromSeries(actLoad.series, start, end, { direction: "out" });
-      const hours = Math.round((end - start) / 3600000);
-      const at = (a, h) => (a ? a[h] : null);
-      const hourly = Array.from({ length: hours }, (_, h) => ({
-        h, windFc: at(windFc, h), solarFc: at(solarFc, h), loadFc: at(loadFc, h),
-        windAct: at(windAct, h), solarAct: at(solarAct, h), loadAct: at(loadAct, h),
-      }));
-      const hasForecast = !!(windFc && solarFc);
-      const hasActual = !!(windAct && solarAct);
-      if (!hasForecast && !hasActual) { console.log(`sem dados ${zone} ${iso}`); partial++; continue; }
-      await writeFile(path.join(OUT, `${zone}-${iso}.json`), JSON.stringify({ date: iso, zone, unit: "MW", hours, hasForecast, hasActual, hourly }, null, 1) + "\n");
-      console.log(`ok ${zone} ${iso} (${hours} h, previsão ${hasForecast ? "sim" : "não"}, real ${hasActual ? "sim" : "não"})`);
-      hasForecast && hasActual ? ok++ : partial++;
-    } catch (e) {
-      if (e.fatal) { console.error(`ERRO: ${e.message}`); process.exit(1); }
-      console.log(`FALHOU ${zone} ${iso}: ${e.message}`);
-      failed++;
-    }
+  const file = path.join(OUT, `${zone}-${iso}.json`);
+  if (iso < fresh && (await exists(file))) { skipped++; return; }
+  if (Date.now() - t0 > budgetMs) { stopped++; return; }
+  const start = marketDayStartMs(iso);
+  const end = marketDayStartMs(nextIso(iso));
+  const win = { periodStart: apiTime(start), periodEnd: apiTime(end) };
+  try {
+    const [fcGen, fcLoad, actGen, actLoad] = await Promise.all([
+      call({ documentType: "A69", processType: "A01", in_Domain: eic, ...win }),
+      call({ documentType: "A65", processType: "A01", outBiddingZone_Domain: eic, ...win }),
+      call({ documentType: "A75", processType: "A16", in_Domain: eic, ...win }),
+      call({ documentType: "A65", processType: "A16", outBiddingZone_Domain: eic, ...win }),
+    ]);
+    const windFc = hourlyFromSeries(fcGen.series, start, end, { psrs: WIND_PSR });
+    const solarFc = hourlyFromSeries(fcGen.series, start, end, { psrs: SOLAR_PSR });
+    const loadFc = hourlyFromSeries(fcLoad.series, start, end, { direction: "out" });
+    const windAct = hourlyFromSeries(actGen.series, start, end, { psrs: WIND_PSR });
+    const solarAct = hourlyFromSeries(actGen.series, start, end, { psrs: SOLAR_PSR });
+    const loadAct = hourlyFromSeries(actLoad.series, start, end, { direction: "out" });
+    const hours = Math.round((end - start) / 3600000);
+    const at = (a, h) => (a ? a[h] : null);
+    const hourly = Array.from({ length: hours }, (_, h) => ({
+      h, windFc: at(windFc, h), solarFc: at(solarFc, h), loadFc: at(loadFc, h),
+      windAct: at(windAct, h), solarAct: at(solarAct, h), loadAct: at(loadAct, h),
+    }));
+    const hasForecast = !!(windFc && solarFc);
+    const hasActual = !!(windAct && solarAct);
+    if (!hasForecast && !hasActual) { console.log(`sem dados ${zone} ${iso}`); partial++; return; }
+    await writeFile(file, JSON.stringify({ date: iso, zone, unit: "MW", hours, hasForecast, hasActual, hourly }, null, 1) + "\n");
+    console.log(`ok ${zone} ${iso} (${hours} h, previsão ${hasForecast ? "sim" : "não"}, real ${hasActual ? "sim" : "não"}) [${Math.round((Date.now() - t0) / 1000)} s]`);
+    hasForecast && hasActual ? ok++ : partial++;
+  } catch (e) {
+    if (e.fatal) { console.error(`ERRO: ${e.message}`); process.exit(1); }
+    console.log(`FALHOU ${zone} ${iso}: ${e.message}`);
+    failed++;
   }
 }
+
+// Tarefas (zona, dia) por ordem do mais recente para o mais antigo, com poucas em paralelo para não sobrecarregar a API
+const tasks = [];
+for (const zone of zones) {
+  if (!ZONES[zone]) { console.log(`Zona desconhecida: ${zone}`); continue; }
+  for (let iso = to; iso >= from; iso = addDays(iso, -1)) tasks.push([zone, iso]);
+}
+console.log(`${tasks.length} dias a tratar (${from} a ${to}, zonas ${zones.join(",")}), tempo máximo ${Math.round(budgetMs / 60000)} min.`);
+let next = 0;
+await Promise.all(Array.from({ length: 3 }, async () => {
+  while (next < tasks.length) { const [zone, iso] = tasks[next++]; await processDay(zone, iso); }
+}));
+if (stopped) console.log(`Tempo máximo atingido: ${stopped} dias ficaram para a próxima execução.`);
 
 // índice com o que existe em disco
 const files = (await readdir(OUT)).filter((f) => /^[A-Z]{2}-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
@@ -102,5 +119,5 @@ for (const f of files) {
   }
 }
 await writeFile(path.join(OUT, "index.json"), JSON.stringify({ updatedAt: new Date().toISOString(), peaks, days }, null, 1) + "\n");
-console.log(`Resumo: ${ok} completos, ${partial} parciais, ${failed} falhados, ${days.length} ficheiros no índice.`);
+console.log(`Resumo: ${ok} completos, ${partial} parciais, ${failed} falhados, ${skipped} já existiam, ${days.length} ficheiros no índice.`);
 process.exit(failed > 0 && ok + partial === 0 ? 1 : 0);

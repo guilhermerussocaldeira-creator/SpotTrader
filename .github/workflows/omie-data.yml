@@ -31,6 +31,7 @@ jobs:
       - name: Descarregar vento, solar e procura (ENTSO-E)
         # Se o token ainda não existir, o script salta o passo. Se a ENTSO-E falhar, não bloqueia os preços OMIE.
         continue-on-error: true
+        timeout-minutes: 25
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
         run: node scripts/fetch-entsoe.mjs --days "${{ github.event.inputs.days || '3' }}"
