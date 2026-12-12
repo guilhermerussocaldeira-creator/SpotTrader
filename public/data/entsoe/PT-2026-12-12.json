@@ -1,0 +1,226 @@
+{
+ "date": "2026-12-12",
+ "zone": "PT",
+ "unit": "MW",
+ "hours": 24,
+ "hasForecast": true,
+ "hasActual": true,
+ "hourly": [
+  {
+   "h": 0,
+   "windFc": 1339.6,
+   "solarFc": 0,
+   "loadFc": 7206,
+   "windAct": 1975.4,
+   "solarAct": 0,
+   "loadAct": 7415
+  },
+  {
+   "h": 1,
+   "windFc": 1353.2,
+   "solarFc": 0,
+   "loadFc": 6424,
+   "windAct": 1644.4,
+   "solarAct": 0,
+   "loadAct": 6693.8
+  },
+  {
+   "h": 2,
+   "windFc": 1332.2,
+   "solarFc": 0.9,
+   "loadFc": 5940,
+   "windAct": 1512,
+   "solarAct": 0,
+   "loadAct": 6057.5
+  },
+  {
+   "h": 3,
+   "windFc": 1277.5,
+   "solarFc": 2.7,
+   "loadFc": 5572,
+   "windAct": 1425.1,
+   "solarAct": 0,
+   "loadAct": 5681.1
+  },
+  {
+   "h": 4,
+   "windFc": 1188.5,
+   "solarFc": 0.5,
+   "loadFc": 5359,
+   "windAct": 1336.2,
+   "solarAct": 0,
+   "loadAct": 5495.4
+  },
+  {
+   "h": 5,
+   "windFc": 1088.8,
+   "solarFc": 0,
+   "loadFc": 5242,
+   "windAct": 1080.7,
+   "solarAct": 0,
+   "loadAct": 5361.6
+  },
+  {
+   "h": 6,
+   "windFc": 1010,
+   "solarFc": 0,
+   "loadFc": 5233,
+   "windAct": 901.3,
+   "solarAct": 0,
+   "loadAct": 5363.1
+  },
+  {
+   "h": 7,
+   "windFc": 964,
+   "solarFc": 0,
+   "loadFc": 5458,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 8,
+   "windFc": 899.5,
+   "solarFc": 17.4,
+   "loadFc": 5803,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 9,
+   "windFc": 807,
+   "solarFc": 373.5,
+   "loadFc": 6216,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 10,
+   "windFc": 676.6,
+   "solarFc": 1126.6,
+   "loadFc": 6556,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 11,
+   "windFc": 502.6,
+   "solarFc": 1692.6,
+   "loadFc": 6570,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 12,
+   "windFc": 344.9,
+   "solarFc": 2048.1,
+   "loadFc": 6509,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 13,
+   "windFc": 230.5,
+   "solarFc": 2250.8,
+   "loadFc": 6514,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 14,
+   "windFc": 164.2,
+   "solarFc": 2249.4,
+   "loadFc": 6355,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 15,
+   "windFc": 142.2,
+   "solarFc": 2005,
+   "loadFc": 6418,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 16,
+   "windFc": 147.2,
+   "solarFc": 1329,
+   "loadFc": 6520,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 17,
+   "windFc": 184,
+   "solarFc": 429,
+   "loadFc": 6740,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 18,
+   "windFc": 246.4,
+   "solarFc": 13.9,
+   "loadFc": 7499,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 19,
+   "windFc": 314.9,
+   "solarFc": 0,
+   "loadFc": 8090,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 20,
+   "windFc": 365.1,
+   "solarFc": 0,
+   "loadFc": 8327,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 21,
+   "windFc": 394.8,
+   "solarFc": 0,
+   "loadFc": 8206,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 22,
+   "windFc": 405,
+   "solarFc": 0,
+   "loadFc": 7783,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  },
+  {
+   "h": 23,
+   "windFc": 387.2,
+   "solarFc": 0,
+   "loadFc": 7251,
+   "windAct": null,
+   "solarAct": null,
+   "loadAct": null
+  }
+ ]
+}
