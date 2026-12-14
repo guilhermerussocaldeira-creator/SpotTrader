@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13T06:43:18.540Z",
+ "updatedAt": "2026-12-14T05:14:50.427Z",
  "days": [
   {
    "date": "2026-10-07",
@@ -476,6 +476,13 @@
    "hours": 24,
    "hasEs": true,
    "avgPt": 202.47
+  },
+  {
+   "date": "2026-12-14",
+   "resolution": "quarter-hourly",
+   "hours": 24,
+   "hasEs": true,
+   "avgPt": 226.17
   }
  ]
 }
