@@ -13,7 +13,7 @@
    "loadFc": 6613,
    "windAct": 477.1,
    "solarAct": 0,
-   "loadAct": 7488.3
+   "loadAct": 7473.6
   },
   {
    "h": 1,
@@ -22,7 +22,7 @@
    "loadFc": 6602,
    "windAct": 497.2,
    "solarAct": 0,
-   "loadAct": 6773.3
+   "loadAct": 6763.6
   },
   {
    "h": 2,
@@ -31,7 +31,7 @@
    "loadFc": 6140,
    "windAct": 518.5,
    "solarAct": 0,
-   "loadAct": 6271.8
+   "loadAct": 6262.1
   },
   {
    "h": 3,
@@ -40,7 +40,7 @@
    "loadFc": 5834,
    "windAct": 565.1,
    "solarAct": 0,
-   "loadAct": 5957.6
+   "loadAct": 5947.9
   },
   {
    "h": 4,
@@ -49,7 +49,7 @@
    "loadFc": 5688,
    "windAct": 680.6,
    "solarAct": 0,
-   "loadAct": 5801.3
+   "loadAct": 5791.6
   },
   {
    "h": 5,
@@ -58,7 +58,7 @@
    "loadFc": 5587,
    "windAct": 762.6,
    "solarAct": 0,
-   "loadAct": 5644.8
+   "loadAct": 5635
   },
   {
    "h": 6,
@@ -67,7 +67,7 @@
    "loadFc": 5732,
    "windAct": 759.2,
    "solarAct": 0,
-   "loadAct": 5705.8
+   "loadAct": 5696
   },
   {
    "h": 7,
@@ -76,7 +76,7 @@
    "loadFc": 6270,
    "windAct": 802.3,
    "solarAct": 0,
-   "loadAct": 6254.2
+   "loadAct": 6244.5
   },
   {
    "h": 8,
@@ -85,7 +85,7 @@
    "loadFc": 7196,
    "windAct": 850,
    "solarAct": 4.4,
-   "loadAct": 7339.9
+   "loadAct": 7330.2
   },
   {
    "h": 9,
@@ -94,7 +94,7 @@
    "loadFc": 8106,
    "windAct": 949.9,
    "solarAct": 394.5,
-   "loadAct": 8257
+   "loadAct": 8247.3
   },
   {
    "h": 10,
@@ -103,25 +103,25 @@
    "loadFc": 8337,
    "windAct": 919.9,
    "solarAct": 1352.3,
-   "loadAct": 8420.3
+   "loadAct": 8410.5
   },
   {
    "h": 11,
    "windFc": 806.4,
    "solarFc": 1885.3,
    "loadFc": 8108,
-   "windAct": 828.7,
-   "solarAct": 2056,
-   "loadAct": 8087.7
+   "windAct": 835.9,
+   "solarAct": 2060.1,
+   "loadAct": 8086.6
   },
   {
    "h": 12,
    "windFc": 641.6,
    "solarFc": 2185.2,
    "loadFc": 7933,
-   "windAct": null,
-   "solarAct": null,
-   "loadAct": null
+   "windAct": 728.5,
+   "solarAct": 2376.1,
+   "loadAct": 8102.7
   },
   {
    "h": 13,
