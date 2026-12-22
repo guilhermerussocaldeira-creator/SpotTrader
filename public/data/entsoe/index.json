@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-22T20:31:51.355Z",
+ "updatedAt": "2026-12-22T21:49:28.902Z",
  "peaks": {
   "ES": {
    "wind": 19667.7,
@@ -520,7 +520,7 @@
    "date": "2026-12-22",
    "hours": 24,
    "hasForecast": true,
-   "hasActual": false
+   "hasActual": true
   },
   {
    "zone": "ES",
