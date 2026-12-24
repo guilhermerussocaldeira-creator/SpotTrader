@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-23T21:50:23.685Z",
+ "updatedAt": "2026-12-24T20:09:46.364Z",
  "peaks": {
   "ES": {
    "wind": 19667.7,
@@ -534,6 +534,13 @@
    "date": "2026-12-24",
    "hours": 24,
    "hasForecast": true,
+   "hasActual": true
+  },
+  {
+   "zone": "ES",
+   "date": "2026-12-25",
+   "hours": 24,
+   "hasForecast": true,
    "hasActual": false
   },
   {
@@ -1057,6 +1064,13 @@
   {
    "zone": "PT",
    "date": "2026-12-24",
+   "hours": 24,
+   "hasForecast": true,
+   "hasActual": true
+  },
+  {
+   "zone": "PT",
+   "date": "2026-12-25",
    "hours": 24,
    "hasForecast": true,
    "hasActual": false
