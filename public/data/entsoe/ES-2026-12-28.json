@@ -218,9 +218,9 @@
    "windFc": 10017.8,
    "solarFc": 63.3,
    "loadFc": 27914.8,
-   "windAct": 11060,
+   "windAct": 11012,
    "solarAct": 128,
-   "loadAct": 28064
+   "loadAct": 27685
   }
  ]
 }
