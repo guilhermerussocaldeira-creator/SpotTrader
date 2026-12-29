@@ -4,16 +4,16 @@
  "unit": "MW",
  "hours": 24,
  "hasForecast": true,
- "hasActual": false,
+ "hasActual": true,
  "hourly": [
   {
    "h": 0,
    "windFc": 2156.7,
    "solarFc": 0,
    "loadFc": 6383,
-   "windAct": null,
-   "solarAct": null,
-   "loadAct": null
+   "windAct": 2943.1,
+   "solarAct": 1.8,
+   "loadAct": 6567.4
   },
   {
    "h": 1,
